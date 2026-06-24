@@ -535,6 +535,11 @@ body{font-family:-apple-system,'Segoe UI','Noto Sans Thai',sans-serif;background
   <div class="topbar-right">
     <span class="badge b-green">● เชื่อมต่อแล้ว</span>
     <span id="sb-sync-badge" style="font-size:11px;color:var(--green);font-weight:600;transition:opacity 1s;opacity:0"></span>
+    <div id="topbar-acc-badge" style="display:none;align-items:center;gap:6px;background:#EEF4FF;border:1px solid #B9D0FF;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;color:#1877F2;cursor:pointer" onclick="goStep(1)" title="คลิกเพื่อเปลี่ยนบัญชี">
+      <span id="topbar-acc-icon">🏢</span>
+      <span id="topbar-acc-name">—</span>
+      <span style="font-size:10px;font-weight:400;color:#6b7280;margin-left:2px">▼</span>
+    </div>
     <button class="topbar-settings-btn" onclick="openSettings()">⚙️ ตั้งค่า API</button>
     <div class="user-chip"><div class="user-avatar">K</div> Knot</div>
   </div>
@@ -1146,6 +1151,11 @@ function selAcc(card,id,name,icon){
   card.classList.add('selected');
   S.account={id,name,icon};
   document.getElementById('sb-1').textContent=name;
+  // update topbar badge
+  const badge=document.getElementById('topbar-acc-badge');
+  document.getElementById('topbar-acc-icon').textContent=icon||'🏢';
+  document.getElementById('topbar-acc-name').textContent=name;
+  badge.style.display='flex';
 }
 
 // STEP 2
