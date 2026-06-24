@@ -278,6 +278,112 @@ body{font-family:-apple-system,'Segoe UI','Noto Sans Thai',sans-serif;background
 .prog-fill{height:100%;background:var(--green);border-radius:3px;animation:prog 2.5s ease forwards}
 @keyframes prog{from{width:0}to{width:100%}}
 
+/* AD ANALYSIS PAGE */
+.analysis-hero{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;background:linear-gradient(135deg,#1877F2,#7c3aed);border-radius:16px;padding:24px;color:#fff;margin-bottom:20px}
+.grade-circle{width:90px;height:90px;border-radius:50%;border:4px solid rgba(255,255,255,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.15);flex-shrink:0}
+.grade-letter{font-size:36px;font-weight:900;line-height:1}
+.grade-label{font-size:10px;font-weight:600;opacity:.8;margin-top:2px}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.hero-stat{text-align:center}
+.hero-stat-val{font-size:18px;font-weight:800}
+.hero-stat-lbl{font-size:10px;opacity:.75;margin-top:1px}
+/* Radar chart (SVG-based) */
+.radar-wrap{background:#fff;border-radius:14px;border:1px solid var(--g2);padding:16px;margin-bottom:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}
+.radar-legend{display:flex;flex-direction:column;gap:8px}
+.radar-leg-item{display:flex;align-items:center;gap:8px;font-size:12px}
+.radar-leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.radar-score-bar{flex:1;height:6px;background:var(--g1);border-radius:3px;overflow:hidden}
+.radar-score-fill{height:100%;border-radius:3px;transition:width .6s ease}
+.radar-score-num{font-size:11px;font-weight:700;width:30px;text-align:right;flex-shrink:0}
+/* Ad Set Analysis Cards */
+.aas-card{background:#fff;border-radius:14px;border:2px solid var(--g2);padding:0;margin-bottom:12px;overflow:hidden;transition:.2s}
+.aas-card.grade-a{border-color:#22c55e}
+.aas-card.grade-b{border-color:#84cc16}
+.aas-card.grade-c{border-color:#f59e0b}
+.aas-card.grade-d{border-color:#ef4444}
+.aas-head{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+.aas-grade{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;flex-shrink:0}
+.aas-grade.a{background:#dcfce7;color:#16a34a}
+.aas-grade.b{background:#ecfccb;color:#65a30d}
+.aas-grade.c{background:#fffbeb;color:#d97706}
+.aas-grade.d{background:#fee2e2;color:#dc2626}
+.aas-name{font-weight:700;font-size:13px;color:var(--g9);flex:1}
+.aas-meta{font-size:11px;color:var(--g5);margin-top:1px}
+.aas-score-chip{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.aas-toggle{color:var(--g4);font-size:14px;transition:.2s}
+.aas-body{display:none;border-top:1px solid var(--g1);padding:16px}
+.aas-body.open{display:block}
+.aas-metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.aas-metric{background:var(--g0);border-radius:10px;padding:10px;text-align:center}
+.aas-metric-val{font-size:16px;font-weight:800}
+.aas-metric-lbl{font-size:10px;color:var(--g5);margin-top:2px}
+.aas-metric-bench{font-size:10px;margin-top:3px;font-weight:600}
+/* Recommendations */
+.rec-list{display:flex;flex-direction:column;gap:8px}
+.rec-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--g2)}
+.rec-item.p1{background:#fef2f2;border-color:#fca5a5}
+.rec-item.p2{background:#fffbeb;border-color:#fcd34d}
+.rec-item.p3{background:#f0fdf4;border-color:#86efac}
+.rec-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.rec-body{flex:1}
+.rec-title{font-size:13px;font-weight:700;color:var(--g9)}
+.rec-desc{font-size:11px;color:var(--g6);margin-top:3px;line-height:1.5}
+.rec-action{margin-top:6px}
+.rec-btn{padding:4px 12px;border-radius:6px;font-size:11px;font-weight:700;border:none;cursor:pointer;font-family:inherit;transition:.15s}
+.rec-btn.primary{background:var(--fb);color:#fff}
+.rec-btn.warn{background:#f59e0b;color:#fff}
+.rec-btn.danger{background:#ef4444;color:#fff}
+.rec-btn.success{background:#22c55e;color:#fff}
+/* Benchmark table */
+.bench-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}
+.bench-table th{background:var(--g1);padding:7px 10px;text-align:left;font-weight:700;font-size:11px;color:var(--g6)}
+.bench-table td{padding:8px 10px;border-bottom:1px solid var(--g1)}
+.bench-table tr:last-child td{border-bottom:none}
+.bench-vs{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.bench-ok{background:#dcfce7;color:#16a34a}
+.bench-warn{background:#fffbeb;color:#d97706}
+.bench-bad{background:#fee2e2;color:#dc2626}
+/* CREATE POST MODAL */
+.create-post-modal{display:none;position:fixed;inset:0;z-index:400;background:rgba(17,24,39,.5);backdrop-filter:blur(3px);align-items:center;justify-content:center}
+.create-post-modal.show{display:flex}
+.cp-box{background:#fff;border-radius:18px;padding:28px;width:min(560px,95vw);max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.22);animation:pop .25s cubic-bezier(.175,.885,.32,1.275)}
+.cp-head{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.cp-title{font-size:17px;font-weight:800;color:var(--g9)}
+.cp-close{margin-left:auto;width:30px;height:30px;border-radius:8px;border:none;background:var(--g1);cursor:pointer;font-size:16px;color:var(--g5);display:flex;align-items:center;justify-content:center}
+.cp-close:hover{background:var(--g2)}
+.gradient-picker{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0 14px}
+.grad-swatch{height:36px;border-radius:8px;cursor:pointer;border:3px solid transparent;transition:.15s}
+.grad-swatch.active{border-color:var(--g9);transform:scale(1.1)}
+.emoji-picker-row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.ep-btn{width:34px;height:34px;border-radius:8px;border:2px solid var(--g2);background:#fff;font-size:16px;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center}
+.ep-btn:hover{border-color:var(--fb);background:var(--fb-l)}
+.ep-btn.active{border-color:var(--fb);background:var(--fb-l)}
+.cp-preview-wrap{background:var(--g0);border-radius:12px;padding:14px;margin:14px 0;border:1px solid var(--g2)}
+.cp-preview-label{font-size:11px;font-weight:700;color:var(--g5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.custom-post-tag{position:absolute;top:6px;left:6px;background:var(--purple);color:#fff;border-radius:6px;font-size:9px;font-weight:700;padding:2px 6px}
+/* CUSTOM AUDIENCE */
+.caud-form{background:var(--g0);border:1px solid var(--g2);border-radius:12px;padding:16px;margin-bottom:16px}
+.caud-form-head{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;font-weight:700;font-size:13px;color:var(--g8)}
+.caud-form-body{margin-top:14px}
+.caud-type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.caud-type-btn{padding:8px 10px;border-radius:8px;border:2px solid var(--g2);background:#fff;font-size:11px;font-weight:600;cursor:pointer;text-align:center;transition:.15s;color:var(--g6);line-height:1.4}
+.caud-type-btn:hover{border-color:var(--fb);color:var(--fb)}
+.caud-type-btn.active{border-color:var(--fb);background:var(--fb-l);color:var(--fb)}
+.caud-day-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.caud-day-btn{padding:4px 12px;border-radius:20px;border:2px solid var(--g2);background:#fff;font-size:11px;font-weight:600;cursor:pointer;transition:.15s;color:var(--g6)}
+.caud-day-btn:hover{border-color:var(--fb);color:var(--fb)}
+.caud-day-btn.active{border-color:var(--fb);background:var(--fb-l);color:var(--fb)}
+.custom-aud-list{margin-bottom:14px}
+.caud-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border:2px solid var(--g2);border-radius:10px;margin-bottom:8px;cursor:pointer;transition:.15s}
+.caud-item:hover{border-color:var(--fb)}
+.caud-item.selected{border-color:var(--fb);background:var(--fb-l)}
+.caud-item-icon{font-size:18px;flex-shrink:0}
+.caud-item-body{flex:1}
+.caud-item-name{font-size:13px;font-weight:700;color:var(--g9)}
+.caud-item-meta{font-size:11px;color:var(--g5);margin-top:2px}
+.caud-item-size{font-size:12px;font-weight:700;color:var(--fb);flex-shrink:0}
+.caud-remove{color:var(--g4);font-size:14px;cursor:pointer;padding:2px 6px;border-radius:4px;flex-shrink:0}
+.caud-remove:hover{background:var(--rl);color:var(--red)}
 /* SETTINGS PANEL */
 #settings-panel{position:fixed;inset:0;z-index:500;display:none;background:rgba(17,24,39,.55);backdrop-filter:blur(4px)}
 #settings-panel.show{display:flex;align-items:flex-start;justify-content:flex-end}
@@ -448,6 +554,7 @@ body{font-family:-apple-system,'Segoe UI','Noto Sans Thai',sans-serif;background
     <div class="dash-btn" id="dash-btn" onclick="goStep(8)">📊 Dashboard</div>
     <div class="dash-btn" id="monitor-btn" onclick="goStep(9)" style="margin-top:8px">🔔 AI Monitor<span class="notif-badge" id="alert-badge" style="display:none">0</span></div>
     <div class="dash-btn" id="log-btn" onclick="goStep(10)" style="margin-top:8px">📓 บันทึกประจำวัน</div>
+    <div class="dash-btn" id="analysis-btn" onclick="goStep(11)" style="margin-top:8px">🔍 วิเคราะห์โฆษณา</div>
     <div class="dash-btn" onclick="openSettings()" style="margin-top:8px;border-top:1px solid var(--g2);padding-top:10px;margin-top:10px">⚙️ ตั้งค่า API Token</div>
   </div>
 </aside>
@@ -474,9 +581,9 @@ body{font-family:-apple-system,'Segoe UI','Noto Sans Thai',sans-serif;background
     <div class="card" onclick="selPage(this,'Knot Supplement TH','💊')" style="text-align:center"><div style="font-size:28px;margin-bottom:4px">💊</div><div class="card-name" style="font-size:12px">Knot Supplement TH</div><div class="card-meta">8.7K Followers</div><div class="check-mark" style="margin:8px auto 0"></div></div>
     <div class="card" onclick="selPage(this,'Fashion by Knot','👗')" style="text-align:center"><div style="font-size:28px;margin-bottom:4px">👗</div><div class="card-name" style="font-size:12px">Fashion by Knot</div><div class="card-meta">5.2K Followers</div><div class="check-mark" style="margin:8px auto 0"></div></div>
   </div>
-  <div class="sec-title">📸 เลือกโพสต์ (Content สำหรับโฆษณา)</div>
+  <div class="sec-title" style="display:flex;align-items:center;gap:10px">📸 เลือกโพสต์ (Content สำหรับโฆษณา) <button class="btn btn-p" style="font-size:12px;padding:5px 14px;margin-left:auto" onclick="openCreatePost()">✏️ สร้างโพสต์ใหม่</button></div>
   <div class="info-box">⚡ คลิกเลือกโพสต์ — กดที่โพสต์ที่เลือกแล้วเพื่อดู Creative Preview ทุก Placement</div>
-  <div class="post-grid">
+  <div class="post-grid" id="post-grid">
     <div class="post-wrap"><div class="post-card" onclick="togglePost(this,'p1','✨ ครีมกันแดด SPF50+ สูตรใหม่','☀️','linear-gradient(135deg,#ffecd2,#fcb69f)')"><div class="post-img" style="background:linear-gradient(135deg,#ffecd2,#fcb69f)">☀️</div><div class="post-body"><div class="post-txt">✨ ครีมกันแดด SPF50+ สูตรใหม่ ปกป้อง 12 ชม. ไม่มัน ไม่ขาว เหมาะสาวไทย!</div><div class="post-stats"><span class="post-stat">👍 324</span><span class="post-stat">💬 48</span><span class="post-stat">↗️ 1.2K</span></div></div></div><div class="post-check">✓</div></div>
     <div class="post-wrap"><div class="post-card" onclick="togglePost(this,'p2','🎁 ซื้อ 2 แถม 1','🎁','linear-gradient(135deg,#a8edea,#fed6e3)')"><div class="post-img" style="background:linear-gradient(135deg,#a8edea,#fed6e3)">🎁</div><div class="post-body"><div class="post-txt">🎁 โปรพิเศษ! ซื้อ 2 แถม 1 เฉพาะวันนี้ถึงสิ้นเดือน ครีมบำรุง Hyaluronic Acid</div><div class="post-stats"><span class="post-stat">👍 512</span><span class="post-stat">💬 93</span><span class="post-stat">↗️ 3.1K</span></div></div></div><div class="post-check">✓</div></div>
     <div class="post-wrap"><div class="post-card" onclick="togglePost(this,'p3','💪 รีวิว Before/After','💪','linear-gradient(135deg,#d4fc79,#96e6a1)')"><div class="post-img" style="background:linear-gradient(135deg,#d4fc79,#96e6a1)">💪</div><div class="post-body"><div class="post-txt">💪 รีวิวจริง! ใช้ 30 วัน ผิวกระจ่างใส เห็นผลชัด ไม่แต่งรูป</div><div class="post-stats"><span class="post-stat">👍 891</span><span class="post-stat">💬 204</span><span class="post-stat">↗️ 8.4K</span></div></div></div><div class="post-check">✓</div></div>
@@ -620,6 +727,58 @@ body{font-family:-apple-system,'Segoe UI','Noto Sans Thai',sans-serif;background
     </div>
     <div style="margin-top:10px"><span class="badge b-blue" style="font-size:12px;padding:5px 12px">เลือกแล้ว <span id="aud-cnt">0</span> กลุ่ม</span></div>
   </div>
+
+  <!-- CUSTOM AUDIENCE SECTION -->
+  <div style="margin-top:20px">
+    <div class="sec-title" style="display:flex;align-items:center;gap:10px">
+      🎯 Custom Audience <span class="badge b-purple">Retargeting</span>
+      <span style="font-size:11px;font-weight:400;color:var(--g5);margin-left:4px">สำหรับยิงหากลุ่มที่เคย interact กับธุรกิจแล้ว</span>
+    </div>
+    <div class="caud-form">
+      <div class="caud-form-head" onclick="toggleCaudForm()">
+        <span>➕ เพิ่ม Custom Audience ใหม่</span>
+        <span id="caud-form-arrow" style="margin-left:auto;font-size:16px;transition:.2s">▼</span>
+      </div>
+      <div class="caud-form-body" id="caud-form-body" style="display:none">
+        <div class="form-group" style="margin-bottom:12px">
+          <label class="form-label">ชื่อ Audience</label>
+          <input class="form-input" id="caud-name" placeholder="เช่น ลูกค้าเก่าที่ซื้อครีม 30 วัน">
+        </div>
+        <div class="form-label" style="margin-bottom:8px">ประเภท Retargeting</div>
+        <div class="caud-type-grid" id="caud-type-grid">
+          <div class="caud-type-btn active" onclick="selectCaudType(this,'website','🌐')">🌐<br>Website Visitors</div>
+          <div class="caud-type-btn" onclick="selectCaudType(this,'customer','📋')">📋<br>Customer List</div>
+          <div class="caud-type-btn" onclick="selectCaudType(this,'video','🎬')">🎬<br>Video Viewers 75%+</div>
+          <div class="caud-type-btn" onclick="selectCaudType(this,'page','👍')">👍<br>Page Engagers</div>
+          <div class="caud-type-btn" onclick="selectCaudType(this,'purchase','🛒')">🛒<br>Past Purchasers</div>
+          <div class="caud-type-btn" onclick="selectCaudType(this,'app','📱')">📱<br>App Users</div>
+        </div>
+        <div id="caud-day-section">
+          <div class="form-label" style="margin-bottom:8px">ช่วงเวลา</div>
+          <div class="caud-day-row">
+            <div class="caud-day-btn" onclick="selectCaudDay(this,7)">7 วัน</div>
+            <div class="caud-day-btn active" onclick="selectCaudDay(this,30)">30 วัน</div>
+            <div class="caud-day-btn" onclick="selectCaudDay(this,60)">60 วัน</div>
+            <div class="caud-day-btn" onclick="selectCaudDay(this,90)">90 วัน</div>
+            <div class="caud-day-btn" onclick="selectCaudDay(this,180)">180 วัน</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+          <div>
+            <label class="form-label">ขนาดโดยประมาณ</label>
+            <input class="form-input" id="caud-size" type="number" placeholder="เช่น 50000">
+          </div>
+          <div>
+            <label class="form-label">Exclusion <span style="font-weight:400;color:var(--g4)">(ถ้ามี)</span></label>
+            <input class="form-input" id="caud-excl" placeholder="เช่น ซื้อแล้วใน 7 วัน">
+          </div>
+        </div>
+        <button class="btn btn-p" style="width:100%" onclick="addCustomAudience()">➕ เพิ่ม Custom Audience</button>
+      </div>
+    </div>
+    <div class="custom-aud-list" id="custom-aud-list"></div>
+  </div>
+
   <div class="navrow"><button class="btn btn-s" onclick="goStep(4)">← ย้อนกลับ</button><div class="sp"></div><button class="btn btn-p" onclick="goStep(6);buildMx()">ถัดไป → A/B Matrix</button></div>
 </div>
 
@@ -973,10 +1132,12 @@ function goStep(n){
   document.getElementById('dash-btn').classList.toggle('active',n===8);
   document.getElementById('monitor-btn').classList.toggle('active',n===9);
   document.getElementById('log-btn').classList.toggle('active',n===10);
+  document.getElementById('analysis-btn').classList.toggle('active',n===11);
   cur=n;
   document.querySelector('.main').scrollTop=0;
   if(n===9)refreshMonitor();
   if(n===10)renderDailyLog();
+  if(n===11)renderAnalysis();
 }
 
 // STEP 1
@@ -1563,6 +1724,346 @@ function exportLog(){
   a.click();
 }
 
+// ===== CREATE POST =====
+let cpEmoji='✨', cpGrad='linear-gradient(135deg,#ffecd2,#fcb69f)', customPostCount=0;
+
+function openCreatePost(){
+  document.getElementById('create-post-modal').classList.add('show');
+  document.getElementById('cp-text').value='';
+  updateCpPreview();
+}
+function closeCreatePost(){
+  document.getElementById('create-post-modal').classList.remove('show');
+}
+function selectCpEmoji(btn,em){
+  document.querySelectorAll('.ep-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  cpEmoji=em;
+  updateCpPreview();
+}
+function selectCpGrad(el,grad){
+  document.querySelectorAll('.grad-swatch').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  cpGrad=grad;
+  updateCpPreview();
+}
+function updateCpPreview(){
+  const txt=document.getElementById('cp-text').value||'เนื้อหาโพสต์ของคุณจะแสดงที่นี่…';
+  document.getElementById('cp-prev-img').style.background=cpGrad;
+  document.getElementById('cp-prev-img').textContent=cpEmoji;
+  document.getElementById('cp-prev-txt').textContent=txt;
+}
+function confirmCreatePost(){
+  const txt=document.getElementById('cp-text').value.trim();
+  if(!txt){alert('กรุณาใส่เนื้อหาโพสต์');return;}
+  const cta=document.getElementById('cp-cta').value;
+  const url=document.getElementById('cp-url').value;
+  customPostCount++;
+  const id=`custom-${customPostCount}`;
+  const label=txt.slice(0,20)+(txt.length>20?'…':'');
+  // Add to post-grid
+  const wrap=document.createElement('div');
+  wrap.className='post-wrap';
+  wrap.id=`wrap-${id}`;
+  wrap.innerHTML=`
+    <div class="post-card" onclick="togglePost(this,'${id}','${label}','${cpEmoji}','${cpGrad}')">
+      <div class="post-img" style="background:${cpGrad}">${cpEmoji}</div>
+      <div class="post-body">
+        <div class="post-txt">${txt}</div>
+        <div class="post-stats"><span class="post-stat">CTA: ${cta}</span>${url?`<span class="post-stat" style="color:var(--fb);font-size:9px">🔗</span>`:''}</div>
+      </div>
+    </div>
+    <div class="post-check">✓</div>
+    <div class="custom-post-tag">Custom</div>
+    <div style="position:absolute;top:6px;right:6px;width:22px;height:22px;background:var(--red);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;z-index:10" onclick="removeCustomPost('${id}')">✕</div>`;
+  document.getElementById('post-grid').appendChild(wrap);
+  closeCreatePost();
+  // auto-select it
+  const card=wrap.querySelector('.post-card');
+  togglePost(card,id,label,cpEmoji,cpGrad);
+}
+function removeCustomPost(id){
+  const wrap=document.getElementById(`wrap-${id}`);
+  if(wrap){
+    // deselect if selected
+    S.posts=S.posts.filter(p=>p.id!==id);
+    document.getElementById(`sb-2`) && (document.getElementById('sb-2').textContent=S.posts.length?`${S.posts.length} โพสต์`:'เลือกโพสต์');
+    wrap.remove();
+  }
+}
+
+// ===== CUSTOM AUDIENCE =====
+let caudType='website', caudTypeIcon='🌐', caudDays=30;
+const customAudiences=[];
+
+function toggleCaudForm(){
+  const body=document.getElementById('caud-form-body');
+  const arrow=document.getElementById('caud-form-arrow');
+  const open=body.style.display==='none';
+  body.style.display=open?'block':'none';
+  arrow.style.transform=open?'rotate(180deg)':'';
+}
+function selectCaudType(btn,type,icon){
+  document.querySelectorAll('.caud-type-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  caudType=type; caudTypeIcon=icon;
+  // hide day section for customer list
+  document.getElementById('caud-day-section').style.display=type==='customer'?'none':'block';
+}
+function selectCaudDay(btn,days){
+  document.querySelectorAll('.caud-day-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  caudDays=days;
+}
+function addCustomAudience(){
+  const name=document.getElementById('caud-name').value.trim();
+  if(!name){alert('กรุณาใส่ชื่อ Audience');return;}
+  const size=+document.getElementById('caud-size').value||Math.floor(Math.random()*80000+10000);
+  const excl=document.getElementById('caud-excl').value.trim();
+  const typeLabels={website:'Website Visitors',customer:'Customer List',video:'Video Viewers 75%+',page:'Page Engagers',purchase:'Past Purchasers',app:'App Users'};
+  const dayLabel=caudType==='customer'?'':`· ${caudDays} วันที่ผ่านมา`;
+  const id=`caud-${Date.now()}`;
+  const aud={id,name,type:caudType,icon:caudTypeIcon,days:caudType!=='customer'?caudDays:null,size,excl,typeLabel:typeLabels[caudType]||caudType};
+  customAudiences.push(aud);
+  // Also add to S.audiences so it shows in A/B matrix
+  S.audiences.push({id,name:`${caudTypeIcon} ${name}${dayLabel}`,size,isCustom:true});
+  document.getElementById('aud-cnt').textContent=S.audiences.length;
+  renderCustomAudList();
+  // clear form
+  document.getElementById('caud-name').value='';
+  document.getElementById('caud-size').value='';
+  document.getElementById('caud-excl').value='';
+}
+function removeCustomAud(id){
+  const idx=customAudiences.findIndex(a=>a.id===id);
+  if(idx>=0)customAudiences.splice(idx,1);
+  S.audiences=S.audiences.filter(a=>a.id!==id);
+  document.getElementById('aud-cnt').textContent=S.audiences.length;
+  renderCustomAudList();
+}
+function renderCustomAudList(){
+  const el=document.getElementById('custom-aud-list');
+  if(!customAudiences.length){el.innerHTML='';return;}
+  el.innerHTML=`<div style="font-size:12px;font-weight:700;color:var(--g6);margin-bottom:8px">Custom Audiences ที่เพิ่มแล้ว (${customAudiences.length})</div>`+
+  customAudiences.map(a=>`
+    <div class="caud-item selected">
+      <div class="caud-item-icon">${a.icon}</div>
+      <div class="caud-item-body">
+        <div class="caud-item-name">${a.name}</div>
+        <div class="caud-item-meta">${a.typeLabel}${a.days?` · ${a.days} วัน`:''}${a.excl?` · Exclude: ${a.excl}`:''}</div>
+      </div>
+      <div class="caud-item-size">~${Number(a.size).toLocaleString()} คน</div>
+      <div class="caud-remove" onclick="removeCustomAud('${a.id}')">✕</div>
+    </div>
+  `).join('');
+}
+
+// ===== AD ANALYSIS (PAGE 11) =====
+function renderAnalysis(){
+  if(!S.dashData&&S.audiences.length&&S.posts.length){
+    S.dashData=genDash(S.audiences,S.posts,S.totalBudget||1200);
+  }
+  const d=S.dashData;
+  if(!d||!d.adsets||!d.adsets.length){
+    document.getElementById('an-adsets').innerHTML='<div class="card static" style="text-align:center;padding:32px;color:var(--g5)">⚠️ ยังไม่มีข้อมูล — กรุณา Launch Campaign ก่อน แล้วกลับมาที่หน้านี้</div>';
+    return;
+  }
+  const adsets=d.adsets||[];
+
+  // ---- BENCHMARK TARGETS (E-commerce TH) ----
+  const BM={ctr:{good:1.5,avg:0.9},cpo:{good:150,avg:250},roas:{good:3,avg:2},freq:{good:2.5,avg:4}};
+
+  // ---- SCORE EACH ADSET ----
+  function scoreAdset(a){
+    const ctr=a.ctr!=null?a.ctr:(a.impr>0?a.clicks/a.impr*100:0);
+    a.ctr=ctr; // normalise
+    const scores={};
+    // CTR score 0-25
+    scores.ctr = ctr>=BM.ctr.good ? 25 : ctr>=BM.ctr.avg ? 15 : ctr>0 ? 6 : 0;
+    // CPO score 0-25 (lower is better)
+    scores.cpo = a.cpo>0&&a.cpo<=BM.cpo.good ? 25 : a.cpo<=BM.cpo.avg ? 15 : a.cpo>0 ? 6 : 12;
+    // ROAS score 0-25
+    scores.roas = a.roas>=BM.roas.good ? 25 : a.roas>=BM.roas.avg ? 15 : a.roas>0 ? 6 : 0;
+    // Creative score 0-15 (based on post text heuristics)
+    const txt=(a.post||'').toLowerCase();
+    let cs=5;
+    if(/[🔥💄✨🎁💰❤️🌟⭐]/.test(a.post||''))cs+=3;
+    if(/(ลด|ฟรี|ด่วน|พิเศษ|โปร|sale|free|off|limited)/.test(txt))cs+=4;
+    if((a.post||'').length>40)cs+=3;
+    scores.creative=Math.min(15,cs);
+    // Audience score 0-10
+    const aud=(a.aud||'').toLowerCase();
+    scores.audience = aud.includes('lookalike')||aud.includes('retarget')||aud.includes('custom') ? 10
+      : aud.includes('interest') ? 7 : 5;
+    const total=scores.ctr+scores.cpo+scores.roas+scores.creative+scores.audience;
+    const grade=total>=82?'A':total>=65?'B':total>=48?'C':'D';
+    return{...scores,total,grade};
+  }
+
+  // ---- RECOMMENDATIONS PER ADSET ----
+  function getRecs(a,sc){
+    const recs=[];
+    if(sc.ctr<15){
+      recs.push({p:1,icon:'🎨',text:'เปลี่ยน Creative ใหม่ — CTR ต่ำกว่า Benchmark ('+a.ctr.toFixed(2)+'% vs เป้า '+BM.ctr.good+'%)',action:'ทดสอบภาพใหม่ 2-3 แบบ'});
+    }
+    if(a.cpo>0&&a.cpo>BM.cpo.avg){
+      recs.push({p:1,icon:'💸',text:'CPO สูงเกินไป (฿'+a.cpo.toFixed(0)+') — ลอง Narrow Audience หรือปรับ Bid Strategy',action:'ลอง Cost Cap หรือ Target CPA'});
+    }
+    if(a.roas>0&&a.roas<BM.roas.avg){
+      recs.push({p:2,icon:'📉',text:'ROAS ต่ำ ('+a.roas.toFixed(1)+'x) — ตรวจ Landing Page และ Offer',action:'เพิ่ม Urgency ใน Ad Copy + ปรับ Offer'});
+    }
+    if(sc.creative<10){
+      recs.push({p:2,icon:'✍️',text:'Ad Copy ขาด Emotion Hook — ไม่มี Emoji, Urgency หรือ CTA ชัดเจน',action:'เพิ่ม Emoji + คำกระตุ้น เช่น "ด่วน! เหลือ 24 ชม."'});
+    }
+    if(sc.audience<7){
+      recs.push({p:3,icon:'🎯',text:'Audience กว้างเกินไป — ลอง Lookalike หรือ Retargeting เพื่อเพิ่ม Conversion Rate',action:'สร้าง Custom Audience จาก Website Visitors'});
+    }
+    if(a.spend>0&&a.orders===0){
+      recs.push({p:1,icon:'🚨',text:'ใช้เงินไปแล้ว ฿'+a.spend.toFixed(0)+' แต่ยังไม่มี Order — พิจารณาหยุดทันที',action:'Pause AdSet นี้แล้วตรวจ Pixel & Landing Page'});
+    }
+    if(recs.length===0){
+      recs.push({p:3,icon:'✅',text:'ผลลัพธ์ดี — ลอง Scale Budget 20% ต่อสัปดาห์',action:'เพิ่ม Budget แบบค่อยๆ ไม่เกิน 20%/ครั้ง'});
+    }
+    return recs.sort((a,b)=>a.p-b.p);
+  }
+
+  // ---- OVERALL GRADE ----
+  const scored=adsets.map(a=>({...a,sc:scoreAdset(a)}));
+  const avgTotal=scored.length ? scored.reduce((s,a)=>s+a.sc.total,0)/scored.length : 0;
+  const ovGrade=avgTotal>=82?'A':avgTotal>=65?'B':avgTotal>=48?'C':'D';
+  const gradeColor={A:'#22c55e',B:'#3b82f6',C:'#f59e0b',D:'#ef4444'};
+  const gradeMsg={A:'ยอดเยี่ยม! แคมเปญทำงานได้ดีมาก',B:'ดี — มีพื้นที่ปรับปรุงบางส่วน',C:'พอใช้ — ต้องปรับปรุงหลายจุด',D:'ต้องแก้ไขเร่งด่วน — ผลลัพธ์ต่ำกว่าเกณฑ์'};
+
+  // ---- HERO ----
+  const hGrade=document.getElementById('an-grade');
+  hGrade.textContent=ovGrade;
+  hGrade.parentElement.style.background=gradeColor[ovGrade];
+  document.getElementById('an-hero-title').textContent=gradeMsg[ovGrade];
+  const bestAs=scored.filter(a=>a.sc.grade==='A');
+  const worstDs=scored.filter(a=>a.sc.grade==='D');
+  document.getElementById('an-hero-sub').textContent=
+    `Ad Set ทั้งหมด ${scored.length} กลุ่ม · A:${bestAs.length} B:${scored.filter(a=>a.sc.grade==='B').length} C:${scored.filter(a=>a.sc.grade==='C').length} D:${worstDs.length} · คะแนนเฉลี่ย ${avgTotal.toFixed(0)}/100`;
+
+  const avgCTR=scored.length?scored.reduce((s,a)=>s+(a.ctr||0),0)/scored.length:0;
+  const avgCPO=scored.length?scored.reduce((s,a)=>s+(a.cpo||0),0)/scored.length:0;
+  const avgROAS=scored.length?scored.reduce((s,a)=>s+(a.roas||0),0)/scored.length:0;
+  document.getElementById('an-h-ctr').textContent=avgCTR.toFixed(2)+'%';
+  document.getElementById('an-h-cpo').textContent='฿'+avgCPO.toFixed(0);
+  document.getElementById('an-h-roas').textContent=avgROAS.toFixed(1)+'x';
+
+  // ---- RADAR SVG ----
+  const dims=[
+    {label:'CTR',val:Math.min(100,avgCTR/BM.ctr.good*100)},
+    {label:'CPO',val:avgCPO>0?Math.min(100,(BM.cpo.avg/avgCPO)*100):50},
+    {label:'ROAS',val:Math.min(100,avgROAS/BM.roas.good*100)},
+    {label:'Creative',val:scored.length?scored.reduce((s,a)=>s+a.sc.creative,0)/scored.length/15*100:50},
+    {label:'Audience',val:scored.length?scored.reduce((s,a)=>s+a.sc.audience,0)/scored.length/10*100:50},
+  ];
+  const cx=100,cy=100,r=70,n5=dims.length;
+  function polar(i,pct){
+    const ang=(i/n5)*Math.PI*2-Math.PI/2;
+    const rv=r*pct/100;
+    return{x:cx+Math.cos(ang)*rv,y:cy+Math.sin(ang)*rv};
+  }
+  function polarFull(i){
+    const ang=(i/n5)*Math.PI*2-Math.PI/2;
+    return{x:cx+Math.cos(ang)*r,y:cy+Math.sin(ang)*r};
+  }
+  let svgStr='<polygon points="';
+  for(let lvl=1;lvl<=5;lvl++){
+    const pts=Array.from({length:n5},(_,i)=>{const p=polarFull(i);const f=lvl/5;return `${cx+(p.x-cx)*f},${cy+(p.y-cy)*f}`;}).join(' ');
+    svgStr+=`" style="display:none"/><polygon points="${pts}" fill="none" stroke="#e5e7eb" stroke-width="1"/>`;
+  }
+  // axes
+  for(let i=0;i<n5;i++){const p=polarFull(i);svgStr+=`<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" stroke="#e5e7eb" stroke-width="1"/>`;}
+  // data polygon
+  const dataPts=dims.map(({val},i)=>{const p=polar(i,val);return`${p.x},${p.y}`;}).join(' ');
+  svgStr+=`<polygon points="${dataPts}" fill="rgba(24,119,242,0.25)" stroke="#1877F2" stroke-width="2"/>`;
+  // labels
+  for(let i=0;i<n5;i++){
+    const p=polarFull(i);
+    const lx=cx+(p.x-cx)*1.22;
+    const ly=cy+(p.y-cy)*1.22;
+    svgStr+=`<text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="11" fill="#374151" font-weight="600">${dims[i].label}</text>`;
+    svgStr+=`<text x="${lx}" y="${ly+16}" text-anchor="middle" font-size="9" fill="#6b7280">${dims[i].val.toFixed(0)}%</text>`;
+  }
+  document.getElementById('an-radar').innerHTML=svgStr;
+
+  // radar legend
+  const legendColors=['#1877F2','#22c55e','#f59e0b'];
+  document.getElementById('an-radar-legend').innerHTML=dims.map((d,i)=>`
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+      <div style="width:10px;height:10px;border-radius:50%;background:#1877F2;opacity:${0.4+i*0.12}"></div>
+      <span style="font-size:12px;color:var(--g7)">${d.label}</span>
+      <span style="font-size:12px;font-weight:700;margin-left:auto">${d.val.toFixed(0)}%</span>
+    </div>
+  `).join('')+'<div style="font-size:11px;color:var(--g5);margin-top:8px">100% = Benchmark ผ่านเกณฑ์</div>';
+
+  // ---- BENCHMARK TABLE ----
+  const benchRows=[
+    {metric:'CTR',yours:avgCTR.toFixed(2)+'%',good:BM.ctr.good+'%',avg:BM.ctr.avg+'%',ok:avgCTR>=BM.ctr.good?'ok':avgCTR>=BM.ctr.avg?'warn':'bad'},
+    {metric:'CPO (฿)',yours:'฿'+avgCPO.toFixed(0),good:'<฿'+BM.cpo.good,avg:'<฿'+BM.cpo.avg,ok:avgCPO>0&&avgCPO<=BM.cpo.good?'ok':avgCPO<=BM.cpo.avg?'warn':avgCPO>0?'bad':'warn'},
+    {metric:'ROAS',yours:avgROAS.toFixed(1)+'x',good:BM.roas.good+'x+',avg:BM.roas.avg+'x+',ok:avgROAS>=BM.roas.good?'ok':avgROAS>=BM.roas.avg?'warn':'bad'},
+  ];
+  document.getElementById('an-bench').innerHTML=`
+    <tr style="background:var(--g1)"><th style="padding:10px 16px;text-align:left;font-size:12px;color:var(--g6)">Metric</th><th style="padding:10px;font-size:12px;color:var(--g6)">ของคุณ</th><th style="padding:10px;font-size:12px;color:var(--g6)">ดีมาก</th><th style="padding:10px;font-size:12px;color:var(--g6)">พอใช้</th><th style="padding:10px;font-size:12px;color:var(--g6)">สถานะ</th></tr>
+    ${benchRows.map(r=>`<tr style="border-top:1px solid var(--g2)">
+      <td style="padding:10px 16px;font-weight:600;font-size:13px">${r.metric}</td>
+      <td class="bench-vs bench-${r.ok}" style="padding:10px;text-align:center;font-weight:700">${r.yours}</td>
+      <td style="padding:10px;text-align:center;font-size:12px;color:var(--g6)">${r.good}</td>
+      <td style="padding:10px;text-align:center;font-size:12px;color:var(--g6)">${r.avg}</td>
+      <td style="padding:10px;text-align:center">${r.ok==='ok'?'<span style="color:#22c55e;font-size:16px">✅</span>':r.ok==='warn'?'<span style="color:#f59e0b;font-size:16px">⚠️</span>':'<span style="color:#ef4444;font-size:16px">❌</span>'}</td>
+    </tr>`).join('')}
+  `;
+
+  // ---- PER ADSET CARDS ----
+  const pLabel={1:'ด่วน',2:'ควรทำ',3:'แนะนำ'};
+  const pClass={1:'p1',2:'p2',3:'p3'};
+  document.getElementById('an-adsets').innerHTML=scored.map((a,idx)=>{
+    const recs=getRecs(a,a.sc);
+    const gc=gradeColor[a.sc.grade];
+    return`<div class="aas-card grade-${a.sc.grade.toLowerCase()}" style="margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:12px;cursor:pointer;padding:14px 16px" onclick="this.parentElement.querySelector('.aas-body').classList.toggle('open')">
+        <div class="aas-grade ${a.sc.grade.toLowerCase()}">${a.sc.grade}</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:13px">${a.name}</div>
+          <div style="font-size:11px;color:var(--g5);margin-top:2px">CTR ${(a.ctr||0).toFixed(2)}% · CPO ฿${(a.cpo||0).toFixed(0)} · ROAS ${(a.roas||0).toFixed(1)}x · คะแนน ${a.sc.total}/100</div>
+        </div>
+        <div style="font-size:11px;color:var(--g5)">${recs.length} คำแนะนำ ▾</div>
+      </div>
+      <div class="aas-body" style="padding:12px 16px 16px;border-top:1px solid var(--g2)">
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px;text-align:center">
+          ${[
+            {l:'CTR',v:(a.ctr||0).toFixed(2)+'%',s:a.sc.ctr,mx:25},
+            {l:'CPO',v:'฿'+(a.cpo||0).toFixed(0),s:a.sc.cpo,mx:25},
+            {l:'ROAS',v:(a.roas||0).toFixed(1)+'x',s:a.sc.roas,mx:25},
+            {l:'Creative',v:a.sc.creative+'/15',s:a.sc.creative,mx:15},
+            {l:'Audience',v:a.sc.audience+'/10',s:a.sc.audience,mx:10},
+          ].map(m=>`<div style="background:var(--g1);border-radius:8px;padding:8px">
+            <div style="font-size:11px;color:var(--g5)">${m.l}</div>
+            <div style="font-weight:800;font-size:14px;color:${m.s/m.mx>=0.8?'#22c55e':m.s/m.mx>=0.5?'#f59e0b':'#ef4444'}">${m.v}</div>
+            <div style="height:4px;background:var(--g2);border-radius:2px;margin-top:4px"><div style="height:4px;border-radius:2px;background:${m.s/m.mx>=0.8?'#22c55e':m.s/m.mx>=0.5?'#f59e0b':'#ef4444'};width:${m.s/m.mx*100}%"></div></div>
+          </div>`).join('')}
+        </div>
+        ${recs.map(r=>`<div class="rec-item ${pClass[r.p]}">
+          <div style="display:flex;align-items:flex-start;gap:10px">
+            <span style="font-size:18px">${r.icon}</span>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:${r.p===1?'#ef4444':r.p===2?'#f59e0b':'#3b82f6'};margin-bottom:2px">[${pLabel[r.p]}]</div>
+              <div style="font-size:12px;line-height:1.5">${r.text}</div>
+              <div style="font-size:11px;color:var(--g6);margin-top:4px">→ ${r.action}</div>
+            </div>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+
+  // auto-open first card
+  const firstBody=document.querySelector('#an-adsets .aas-body');
+  if(firstBody)firstBody.classList.add('open');
+}
+
 // ===== SETTINGS PANEL =====
 function openSettings(){
   document.getElementById('settings-panel').classList.add('show');
@@ -1744,6 +2245,125 @@ document.addEventListener('DOMContentLoaded',async()=>{
   goStep(1);
 });
 </script>
+<!-- P11: AD ANALYSIS -->
+<div class="page" id="page-11">
+  <div class="page-header">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="page-title">🔍 วิเคราะห์โฆษณา</div>
+      <span class="badge b-purple">AI-Powered</span>
+    </div>
+    <div class="page-sub">ประเมินคะแนน Creative · ประสิทธิภาพ · Audience · พร้อมคำแนะนำปรับปรุงเฉพาะ Ad Set</div>
+  </div>
+
+  <!-- HERO SCORE -->
+  <div class="analysis-hero" id="an-hero">
+    <div class="grade-circle">
+      <div class="grade-letter" id="an-grade">—</div>
+      <div class="grade-label">Overall</div>
+    </div>
+    <div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:4px" id="an-hero-title">กำลังวิเคราะห์…</div>
+      <div style="font-size:12px;opacity:.8;line-height:1.6" id="an-hero-sub"></div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-val" id="an-h-ctr">—</div><div class="hero-stat-lbl">Avg CTR</div></div>
+        <div class="hero-stat"><div class="hero-stat-val" id="an-h-cpo">—</div><div class="hero-stat-lbl">Avg CPO</div></div>
+        <div class="hero-stat"><div class="hero-stat-val" id="an-h-roas">—</div><div class="hero-stat-lbl">Avg ROAS</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RADAR SCORES -->
+  <div class="radar-wrap">
+    <div>
+      <svg id="an-radar" viewBox="0 0 200 200" width="200" height="200"></svg>
+    </div>
+    <div class="radar-legend" id="an-radar-legend"></div>
+  </div>
+
+  <!-- BENCHMARK TABLE -->
+  <div class="card static" style="margin-bottom:16px;padding:0;overflow:hidden">
+    <div style="padding:12px 16px;border-bottom:1px solid var(--g2);font-weight:700;font-size:13px">📊 เทียบกับ Benchmark อุตสาหกรรม (E-commerce Thailand)</div>
+    <table class="bench-table" id="an-bench"></table>
+  </div>
+
+  <!-- PER ADSET ANALYSIS -->
+  <div style="font-size:13px;font-weight:700;color:var(--g7);margin-bottom:10px">📋 วิเคราะห์รายละเอียดต่อ Ad Set</div>
+  <div id="an-adsets"></div>
+
+  <div class="navrow" style="margin-top:8px">
+    <button class="btn btn-s" onclick="goStep(8)">← Dashboard</button>
+    <div class="sp"></div>
+    <button class="btn btn-p" onclick="renderAnalysis()">🔄 วิเคราะห์ใหม่</button>
+    <button class="btn btn-s" onclick="goStep(9)">AI Monitor →</button>
+  </div>
+</div>
+
+<!-- CREATE POST MODAL -->
+<div class="create-post-modal" id="create-post-modal" onclick="if(event.target===this)closeCreatePost()">
+  <div class="cp-box">
+    <div class="cp-head">
+      <div class="cp-title">✏️ สร้างโพสต์ใหม่</div>
+      <button class="cp-close" onclick="closeCreatePost()">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">เนื้อหาโพสต์</label>
+      <textarea class="form-input" id="cp-text" rows="4" placeholder="เขียนข้อความโฆษณาของคุณที่นี่…" oninput="updateCpPreview()" style="resize:vertical;min-height:90px"></textarea>
+    </div>
+    <div class="form-label">เลือกอีโมจิหลัก</div>
+    <div class="emoji-picker-row" id="cp-emoji-row">
+      <button class="ep-btn active" onclick="selectCpEmoji(this,'✨')">✨</button>
+      <button class="ep-btn" onclick="selectCpEmoji(this,'🎁')">🎁</button>
+      <button class="ep-btn" onclick="selectCpEmoji(this,'🔥')">🔥</button>
+      <button class="ep-btn" onclick="selectCpEmoji(this,'💄')">💄</button>
+      <button class="ep-btn" onclick="selectCpEmoji(this,'🌿')">🌿</button>
+      <button class="ep-btn" onclick="selectCpEmoji(this,'💪')">💪</button>
+      <button class="ep-btn" onclick="selectCpEmoji(this,'🎬')">🎬</button>
+      <button class="ep-btn" onclick="selectCpEmoji(this,'🛒')">🛒</button>
+      <button class="ep-btn" onclick="selectCpEmoji(this,'⭐')">⭐</button>
+      <button class="ep-btn" onclick="selectCpEmoji(this,'💰')">💰</button>
+      <button class="ep-btn" onclick="selectCpEmoji(this,'📣')">📣</button>
+      <button class="ep-btn" onclick="selectCpEmoji(this,'🎯')">🎯</button>
+    </div>
+    <div class="form-label" style="margin-bottom:8px">สีพื้นหลัง</div>
+    <div class="gradient-picker" id="cp-grad-picker">
+      <div class="grad-swatch active" style="background:linear-gradient(135deg,#ffecd2,#fcb69f)" onclick="selectCpGrad(this,'linear-gradient(135deg,#ffecd2,#fcb69f)')"></div>
+      <div class="grad-swatch" style="background:linear-gradient(135deg,#a8edea,#fed6e3)" onclick="selectCpGrad(this,'linear-gradient(135deg,#a8edea,#fed6e3)')"></div>
+      <div class="grad-swatch" style="background:linear-gradient(135deg,#d4fc79,#96e6a1)" onclick="selectCpGrad(this,'linear-gradient(135deg,#d4fc79,#96e6a1)')"></div>
+      <div class="grad-swatch" style="background:linear-gradient(135deg,#e0c3fc,#8ec5fc)" onclick="selectCpGrad(this,'linear-gradient(135deg,#e0c3fc,#8ec5fc)')"></div>
+      <div class="grad-swatch" style="background:linear-gradient(135deg,#f093fb,#f5576c)" onclick="selectCpGrad(this,'linear-gradient(135deg,#f093fb,#f5576c)')"></div>
+      <div class="grad-swatch" style="background:linear-gradient(135deg,#4facfe,#00f2fe)" onclick="selectCpGrad(this,'linear-gradient(135deg,#4facfe,#00f2fe)')"></div>
+      <div class="grad-swatch" style="background:linear-gradient(135deg,#43e97b,#38f9d7)" onclick="selectCpGrad(this,'linear-gradient(135deg,#43e97b,#38f9d7)')"></div>
+      <div class="grad-swatch" style="background:linear-gradient(135deg,#fa709a,#fee140)" onclick="selectCpGrad(this,'linear-gradient(135deg,#fa709a,#fee140)')"></div>
+      <div class="grad-swatch" style="background:linear-gradient(135deg,#30cfd0,#667eea)" onclick="selectCpGrad(this,'linear-gradient(135deg,#30cfd0,#667eea)')"></div>
+      <div class="grad-swatch" style="background:linear-gradient(135deg,#fddb92,#d1fdff)" onclick="selectCpGrad(this,'linear-gradient(135deg,#fddb92,#d1fdff)')"></div>
+      <div class="grad-swatch" style="background:linear-gradient(135deg,#1877F2,#0b5fcc)" onclick="selectCpGrad(this,'linear-gradient(135deg,#1877F2,#0b5fcc)')"></div>
+      <div class="grad-swatch" style="background:linear-gradient(135deg,#2d3748,#4a5568)" onclick="selectCpGrad(this,'linear-gradient(135deg,#2d3748,#4a5568)')"></div>
+    </div>
+    <div class="cp-preview-wrap">
+      <div class="cp-preview-label">👁 Preview</div>
+      <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">
+        <div class="post-card" style="width:160px;border:2px solid var(--g2)">
+          <div class="post-img" id="cp-prev-img" style="background:linear-gradient(135deg,#ffecd2,#fcb69f)">✨</div>
+          <div class="post-body">
+            <div class="post-txt" id="cp-prev-txt" style="color:var(--g7)">เนื้อหาโพสต์ของคุณจะแสดงที่นี่…</div>
+            <div class="post-stats"><span class="post-stat">👍 0</span><span class="post-stat">💬 0</span><span class="post-stat">↗️ 0</span></div>
+          </div>
+        </div>
+        <div style="flex:1;min-width:160px">
+          <div class="form-label" style="margin-bottom:6px">CTA (Call to Action)</div>
+          <select class="form-input" id="cp-cta" style="margin-bottom:10px">
+            <option>สั่งซื้อเลย</option><option>ดูเพิ่มเติม</option><option>ติดต่อเรา</option>
+            <option>ลงทะเบียน</option><option>รับโปรโมชั่น</option><option>ช้อปเลย</option>
+          </select>
+          <div class="form-label" style="margin-bottom:6px">URL ปลายทาง</div>
+          <input class="form-input" id="cp-url" placeholder="https://yourshop.com/product">
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-p" style="width:100%;margin-top:4px" onclick="confirmCreatePost()">➕ เพิ่มโพสต์นี้ในรายการ</button>
+  </div>
+</div>
+
 <!-- SETTINGS PANEL -->
 <div id="settings-panel" onclick="if(event.target===this)closeSettings()">
   <div class="settings-drawer">
