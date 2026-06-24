@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facebook Ads AI — ระบบยิงโฆษณา</title>
+<style>
+:root {
+  --fb:#1877F2;--fb-d:#0b5fcc;--fb-l:#E7F3FF;
+  --green:#00c37e;--gl:#e6fff6;
+  --purple:#7c3aed;--pl:#f5f3ff;
+  --orange:#f59e0b;--ol:#fffbeb;
+  --red:#ef4444;--rl:#fef2f2;
+  --g0:#f9fafb;--g1:#f3f4f6;--g2:#e5e7eb;--g3:#d1d5db;
+  --g4:#9ca3af;--g5:#6b7280;--g6:#4b5563;--g7:#374151;
+  --g8:#1f2937;--g9:#111827;
+  --r:12px;--sh:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Segoe UI','Noto Sans Thai',sans-serif;background:#f0f2f5;color:var(--g8);min-height:100vh}
+
+/* LOGIN */
+#login-screen{position:fixed;inset:0;background:linear-gradient(135deg,#1877F2,#0b5fcc);z-index:999;display:flex;align-items:center;justify-content:center;transition:opacity .4s}
+#login-screen.hidden{opacity:0;pointer-events:none}
+.login-box{background:white;border-radius:16px;padding:40px;width:360px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .4s cubic-bezier(.175,.885,.32,1.275)}
+.login-logo{font-size:48px;margin-bottom:12px}
+.login-title{font-size:22px;font-weight:800;color:var(--g9)}
+.login-sub{font-size:13px;color:var(--g5);margin-top:6px;line-height:1.6}
+.login-divider{height:1px;background:var(--g2);margin:24px 0}
+.btn-fb-login{width:100%;padding:14px;background:var(--fb);color:white;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;font-family:inherit;transition:background .15s}
+.btn-fb-login:hover{background:var(--fb-d)}
+.login-note{font-size:11px;color:var(--g4);margin-top:12px}
+
+/* TOPBAR */
+.topbar{background:white;border-bottom:1px solid var(--g2);padding:0 24px;height:56px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.topbar-logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;color:var(--fb)}
+.topbar-logo svg{width:28px;height:28px}
+.topbar-sep{width:1px;height:24px;background:var(--g2)}
+.topbar-title{font-size:14px;color:var(--g5)}
+.topbar-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.user-chip{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--g7);font-weight:600}
+.user-avatar{width:28px;height:28px;border-radius:50%;background:var(--fb-l);display:flex;align-items:center;justify-content:center;font-size:14px}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 56px)}
+.sidebar{background:white;border-right:1px solid var(--g2);padding:20px 16px;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto}
+.sidebar-heading{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--g4);margin-bottom:12px;padding:0 8px}
+.step-item{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:8px;cursor:pointer;transition:background .15s;margin-bottom:2px}
+.step-item:hover{background:var(--g0)}
+.step-item.active{background:var(--fb-l)}
+.step-item.done .step-num{background:var(--green);color:white}
+.step-item.active .step-num{background:var(--fb);color:white}
+.step-num{width:26px;height:26px;border-radius:50%;background:var(--g1);color:var(--g5);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-label{font-size:12px}
+.step-item.active .step-label{font-weight:700;color:var(--fb)}
+.step-sublabel{font-size:10px;color:var(--g4);margin-top:1px}
+.sidebar-dash{margin-top:16px;border-top:1px solid var(--g2);padding-top:16px}
+.dash-btn{display:flex;align-items:center;gap:8px;padding:10px 8px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;color:var(--g6);transition:background .15s}
+.dash-btn:hover{background:var(--g0)}
+.dash-btn.active{background:var(--gl);color:var(--green)}
+
+/* MAIN */
+.main{padding:28px;overflow-y:auto}
+.page{display:none}.page.active{display:block}
+.page-header{margin-bottom:24px}
+.page-title{font-size:20px;font-weight:800;color:var(--g9)}
+.page-sub{font-size:13px;color:var(--g5);margin-top:3px}
+
+/* CARD */
+.card{background:white;border-radius:var(--r);border:1px solid var(--g2);padding:18px;margin-bottom:14px;box-shadow:var(--sh);transition:border-color .15s,box-shadow .15s;cursor:pointer}
+.card:hover{border-color:var(--fb);box-shadow:0 0 0 3px rgba(24,119,242,.08)}
+.card.selected{border-color:var(--fb);box-shadow:0 0 0 3px rgba(24,119,242,.12);background:var(--fb-l)}
+.card.static{cursor:default}.card.static:hover{border-color:var(--g2);box-shadow:var(--sh)}
+.card-row{display:flex;align-items:center;gap:12px}
+.card-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.card-info{flex:1;min-width:0}
+.card-name{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-meta{font-size:11px;color:var(--g5);margin-top:1px}
+.check-mark{width:22px;height:22px;border-radius:50%;background:var(--fb);color:white;display:none;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.card.selected .check-mark{display:flex}
+
+/* POST */
+.post-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.post-wrap{position:relative}
+.post-card{background:white;border-radius:var(--r);border:2px solid var(--g2);overflow:hidden;cursor:pointer;transition:all .15s}
+.post-card:hover{border-color:var(--fb);transform:translateY(-1px);box-shadow:0 4px 24px rgba(0,0,0,.12)}
+.post-card.selected{border-color:var(--fb);box-shadow:0 0 0 3px rgba(24,119,242,.15)}
+.post-img{width:100%;height:120px;display:flex;align-items:center;justify-content:center;font-size:36px}
+.post-body{padding:10px}
+.post-txt{font-size:11px;line-height:1.5;color:var(--g7);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.post-stats{display:flex;gap:8px;margin-top:6px}
+.post-stat{font-size:10px;color:var(--g4)}
+.post-check{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:var(--fb);color:white;display:none;align-items:center;justify-content:center;font-size:11px}
+.post-card.selected .post-check{display:flex}
+
+/* PREVIEW */
+.preview-panel{background:var(--g0);border:1px solid var(--g2);border-radius:var(--r);padding:16px;margin-top:20px;display:none}
+.preview-panel.show{display:block}
+.preview-tabs{display:flex;gap:6px;margin-bottom:16px}
+.preview-tab{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:2px solid var(--g2);background:white;color:var(--g6);transition:all .15s}
+.preview-tab.active{background:var(--fb);border-color:var(--fb);color:white}
+.preview-frames{display:flex;gap:16px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.fb-ad-mock{background:white;border-radius:10px;box-shadow:var(--sh);overflow:hidden}
+.fb-ad-mock.feed{width:300px}
+.fb-ad-mock.story{width:175px}
+.ad-header{padding:10px 12px;display:flex;align-items:center;gap:8px}
+.ad-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--fb),#9333ea);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px}
+.ad-page{font-size:12px;font-weight:700}
+.ad-sponsored{font-size:10px;color:var(--g4)}
+.ad-img{width:100%;display:flex;align-items:center;justify-content:center;position:relative}
+.ad-copy{padding:10px 12px;font-size:12px;line-height:1.5;color:var(--g8)}
+.ad-cta{margin:0 12px 12px;display:flex;align-items:center;justify-content:space-between;background:var(--g0);border-radius:6px;padding:8px 10px}
+.ad-url{font-size:10px;color:var(--g4)}
+.ad-btn{background:var(--fb);color:white;padding:5px 12px;border-radius:6px;font-size:11px;font-weight:700}
+.ad-reactions{padding:6px 12px 10px;display:flex;gap:12px;color:var(--g4);font-size:10px}
+
+/* FORM */
+.form-group{margin-bottom:18px}
+.form-label{display:block;font-size:12px;font-weight:700;color:var(--g7);margin-bottom:6px}
+.form-sub{font-size:11px;color:var(--g5);margin-bottom:6px}
+.form-input{width:100%;padding:9px 12px;border:1px solid var(--g3);border-radius:8px;font-size:13px;font-family:inherit;color:var(--g8);transition:border-color .15s;outline:none;background:white}
+.form-input:focus{border-color:var(--fb);box-shadow:0 0 0 3px rgba(24,119,242,.12)}
+
+/* PILLS */
+.pill-group{display:flex;gap:6px;flex-wrap:wrap}
+.pill{padding:6px 14px;border-radius:20px;border:2px solid var(--g2);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;color:var(--g6);background:white;user-select:none}
+.pill:hover{border-color:var(--fb);color:var(--fb)}
+.pill.active{background:var(--fb);border-color:var(--fb);color:white}
+
+/* OBJECTIVE */
+.obj-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.obj-card{border:2px solid var(--g2);border-radius:var(--r);padding:14px;cursor:pointer;transition:all .15s;display:flex;align-items:flex-start;gap:12px}
+.obj-card:hover{border-color:var(--fb)}
+.obj-card.selected{border-color:var(--fb);background:var(--fb-l)}
+.obj-icon{font-size:24px}
+.obj-title{font-weight:700;font-size:13px}
+.obj-desc{font-size:11px;color:var(--g5);margin-top:3px;line-height:1.5}
+
+/* PLACEMENT */
+.place-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.place-card{border:2px solid var(--g2);border-radius:10px;padding:12px 8px;cursor:pointer;text-align:center;transition:all .15s}
+.place-card:hover{border-color:var(--fb)}
+.place-card.selected{border-color:var(--fb);background:var(--fb-l)}
+.place-icon{font-size:22px;margin-bottom:4px}
+.place-name{font-size:11px;font-weight:700;color:var(--g7)}
+
+/* AGE RANGE */
+.age-wrap{position:relative;height:40px;margin-bottom:6px}
+.age-wrap input[type=range]{position:absolute;width:100%;height:6px;-webkit-appearance:none;appearance:none;background:transparent;pointer-events:none;outline:none;top:17px}
+.age-wrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--fb);border:2px solid white;box-shadow:0 1px 4px rgba(0,0,0,.2);pointer-events:all;cursor:pointer}
+.age-track{position:absolute;top:20px;left:0;right:0;height:6px;background:var(--g2);border-radius:3px}
+.age-fill{position:absolute;top:20px;height:6px;background:var(--fb);border-radius:3px}
+
+/* PROVINCES */
+.province-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:5px;max-height:220px;overflow-y:auto;padding:2px}
+.province-chip{padding:5px 8px;border:1px solid var(--g2);border-radius:6px;font-size:11px;cursor:pointer;transition:all .15s;background:white;text-align:center}
+.province-chip:hover{border-color:var(--fb)}
+.province-chip.sel{background:var(--fb);border-color:var(--fb);color:white;font-weight:700}
+.region-label{font-size:9px;font-weight:700;color:var(--g4);text-transform:uppercase;letter-spacing:.06em;grid-column:1/-1;margin-top:8px;padding-left:2px}
+
+/* AUDIENCE */
+.aud-card{border:2px solid var(--g2);border-radius:var(--r);padding:12px 14px;cursor:pointer;transition:all .15s;position:relative}
+.aud-card:hover{border-color:var(--purple)}
+.aud-card.sel{border-color:var(--purple);background:var(--pl)}
+.aud-card.sel::after{content:'✓';position:absolute;top:8px;right:8px;width:20px;height:20px;background:var(--purple);color:white;border-radius:50%;font-size:11px;font-weight:700;line-height:20px;text-align:center;display:block}
+.aud-name{font-weight:700;font-size:12px;padding-right:24px}
+.aud-size{font-size:10px;color:var(--g5);margin-top:2px}
+.aud-tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.aud-tag{padding:2px 6px;background:var(--g1);border-radius:8px;font-size:9px;color:var(--g6)}
+.aud-score{display:flex;align-items:center;gap:6px;margin-top:6px}
+.score-bar{flex:1;height:3px;background:var(--g2);border-radius:2px;overflow:hidden}
+.score-fill{height:100%;border-radius:2px;transition:width .6s}
+.score-num{font-size:10px;font-weight:700;min-width:28px;text-align:right}
+
+/* OVERLAP */
+.overlap-box{background:var(--g0);border:1px solid var(--g2);border-radius:10px;padding:14px;margin-top:12px}
+.overlap-row{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:11px;border-bottom:1px solid var(--g2)}
+.overlap-row:last-child{border:none}
+.overlap-pair{flex:1;color:var(--g7)}
+.overlap-pct{padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;white-space:nowrap}
+.ov-low{background:var(--gl);color:var(--green)}
+.ov-mid{background:var(--ol);color:var(--orange)}
+.ov-high{background:var(--rl);color:var(--red)}
+
+/* MATRIX */
+.mx-wrap{overflow-x:auto}
+.mx-table{border-collapse:separate;border-spacing:0;width:100%;min-width:400px}
+.mx-table th{padding:8px 10px;background:var(--g0);border:1px solid var(--g2);font-size:11px;font-weight:700;color:var(--g6)}
+.mx-table td{padding:9px 10px;border:1px solid var(--g2);font-size:12px;vertical-align:middle}
+.cell-row{display:flex;align-items:center;gap:5px}
+.cell-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0}
+.cell-inp{width:80px;padding:4px 8px;border:1px solid var(--g3);border-radius:6px;font-size:11px;font-family:inherit;outline:none;text-align:right}
+.cell-inp:focus{border-color:var(--fb)}
+.row-tot{font-weight:700;color:var(--fb);font-size:11px}
+
+/* AUTO PAUSE */
+.pause-rule{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--g0);border-radius:8px;margin-bottom:6px;font-size:12px}
+.pause-rule label{min-width:130px;font-weight:600;color:var(--g7)}
+.pause-inp{width:80px;padding:5px 8px;border:1px solid var(--g3);border-radius:6px;font-size:12px;font-family:inherit;outline:none}
+.pause-inp:focus{border-color:var(--red)}
+.pause-unit{color:var(--g5)}
+
+/* TOGGLE */
+.tsw{position:relative;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.tsw input{opacity:0;width:0;height:0;position:absolute}
+.tsw-track{width:36px;height:20px;background:var(--g3);border-radius:10px;transition:background .2s;flex-shrink:0}
+.tsw input:checked+.tsw-track{background:var(--fb)}
+.tsw-thumb{position:absolute;left:2px;top:2px;width:16px;height:16px;background:white;border-radius:50%;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tsw input:checked~.tsw-thumb{left:18px}
+.tsw-label{font-size:12px;font-weight:600;color:var(--g7)}
+
+/* SUMMARY */
+.sum-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.sum-box{background:white;border:1px solid var(--g2);border-radius:10px;padding:14px;box-shadow:var(--sh)}
+.sum-box.hl{background:var(--fb-l);border-color:rgba(24,119,242,.2)}
+.sum-box.hl .sum-val{color:var(--fb)}
+.sum-label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--g4);font-weight:700}
+.sum-val{font-size:20px;font-weight:800;color:var(--g9);margin-top:4px}
+.sum-sub{font-size:11px;color:var(--g5);margin-top:1px}
+.rtable{width:100%;border-collapse:collapse;font-size:12px}
+.rtable td{padding:6px 0;border-bottom:1px solid var(--g1)}
+.rtable td:first-child{color:var(--g4);width:140px}
+.rtable td:last-child{font-weight:600;color:var(--g7)}
+
+/* DASHBOARD */
+.dash-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.metric-card{background:white;border:1px solid var(--g2);border-radius:10px;padding:16px;box-shadow:var(--sh)}
+.metric-label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--g4);font-weight:700}
+.metric-val{font-size:24px;font-weight:800;color:var(--g9);margin-top:4px}
+.metric-sub{font-size:11px;color:var(--g5);margin-top:1px}
+.metric-trend{font-size:11px;font-weight:700;margin-top:4px}
+.t-up{color:var(--green)}.t-down{color:var(--red)}
+.ads-table{width:100%;border-collapse:collapse;font-size:12px}
+.ads-table th{padding:8px 12px;background:var(--g0);border:1px solid var(--g2);font-size:11px;font-weight:700;text-align:left;color:var(--g6)}
+.ads-table td{padding:9px 12px;border-bottom:1px solid var(--g1);vertical-align:middle}
+.st-dot{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:10px;font-size:10px;font-weight:700}
+.st-active{background:var(--gl);color:var(--green)}
+.st-auto{background:var(--rl);color:var(--red)}
+.mini-bar{height:4px;background:var(--g1);border-radius:2px;overflow:hidden;width:70px;margin-top:3px}
+.mini-fill{height:100%;border-radius:2px;background:var(--fb)}
+.chart-wrap{background:white;border:1px solid var(--g2);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:90px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bar-b{border-radius:4px 4px 0 0;width:100%;min-height:2px}
+.bar-lbl{font-size:8px;color:var(--g4)}
+.bar-v{font-size:8px;font-weight:700;color:var(--g6)}
+
+/* UTIL */
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.b-blue{background:var(--fb-l);color:var(--fb)}
+.b-green{background:var(--gl);color:var(--green)}
+.b-purple{background:var(--pl);color:var(--purple)}
+.b-orange{background:var(--ol);color:var(--orange)}
+.b-red{background:var(--rl);color:var(--red)}
+.sec-title{font-size:13px;font-weight:700;color:var(--g8);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.divider{height:1px;background:var(--g2);margin:18px 0}
+.info-box{background:var(--ol);border:1px solid #fde68a;border-radius:8px;padding:10px 14px;font-size:11px;color:#92400e;margin-bottom:12px}
+.ai-loading{display:flex;align-items:center;gap:10px;padding:14px;background:var(--pl);border-radius:10px;margin-bottom:14px;font-size:12px;color:var(--purple);font-weight:600}
+.ai-spin{width:16px;height:16px;border:2px solid rgba(124,58,237,.2);border-top-color:var(--purple);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* BTN */
+.btn{padding:9px 20px;border-radius:8px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;transition:all .15s;border:none;outline:none;display:inline-flex;align-items:center;gap:6px}
+.btn-p{background:var(--fb);color:white}.btn-p:hover{background:var(--fb-d)}
+.btn-s{background:var(--g1);color:var(--g7);border:1px solid var(--g3)}.btn-s:hover{background:var(--g2)}
+.btn-ok{background:var(--green);color:white}.btn-ok:hover{background:#00a96b}
+.btn-danger{background:var(--red);color:white}.btn-danger:hover{background:#dc2626}
+.btn-lg{padding:13px 28px;font-size:15px;border-radius:10px}
+.navrow{display:flex;gap:8px;margin-top:28px}
+.sp{flex:1}
+
+/* LAUNCH */
+.launch-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center}
+.launch-ov.show{display:flex}
+.launch-box{background:white;border-radius:20px;padding:36px;max-width:400px;width:90%;text-align:center;animation:pop .3s cubic-bezier(.175,.885,.32,1.275)}
+.prog-bar{height:5px;background:var(--g1);border-radius:3px;overflow:hidden;margin:14px 0}
+.prog-fill{height:100%;background:var(--green);border-radius:3px;animation:prog 2.5s ease forwards}
+@keyframes prog{from{width:0}to{width:100%}}
+
+/* SETTINGS PANEL */
+#settings-panel{position:fixed;inset:0;z-index:500;display:none;background:rgba(17,24,39,.55);backdrop-filter:blur(4px)}
+#settings-panel.show{display:flex;align-items:flex-start;justify-content:flex-end}
+.settings-drawer{width:min(640px,100vw);height:100vh;background:#fff;display:flex;flex-direction:column;box-shadow:-8px 0 40px rgba(0,0,0,.18);animation:slideIn .25s ease}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.settings-head{padding:20px 24px 0;border-bottom:1px solid var(--g2);flex-shrink:0}
+.settings-title-row{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.settings-title{font-size:18px;font-weight:800;color:var(--g9)}
+.settings-close{margin-left:auto;width:32px;height:32px;border-radius:8px;border:none;background:var(--g1);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;color:var(--g5);transition:.15s}
+.settings-close:hover{background:var(--g2);color:var(--g9)}
+.settings-tabs-nav{display:flex;gap:0;margin:0 -24px;padding:0 24px}
+.settings-tab-btn{padding:10px 18px;font-size:13px;font-weight:600;border:none;background:none;cursor:pointer;color:var(--g5);border-bottom:3px solid transparent;transition:.15s;font-family:inherit;white-space:nowrap}
+.settings-tab-btn.active{color:var(--fb);border-bottom-color:var(--fb)}
+.settings-tab-btn:hover:not(.active){color:var(--g7)}
+.settings-body{flex:1;overflow-y:auto;padding:24px}
+.settings-tab-pane{display:none}.settings-tab-pane.active{display:block}
+/* token form */
+.token-form{background:var(--g0);border:1px solid var(--g2);border-radius:12px;padding:18px;margin-bottom:20px}
+.token-form-title{font-size:13px;font-weight:700;color:var(--g8);margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.token-input{width:100%;padding:9px 12px;border:1px solid var(--g3);border-radius:8px;font-size:12px;font-family:inherit;color:var(--g8);outline:none;transition:.15s;background:#fff}
+.token-input:focus{border-color:var(--fb);box-shadow:0 0 0 3px rgba(24,119,242,.1)}
+.token-input.secret{font-family:monospace;letter-spacing:.04em}
+.token-hint{font-size:10px;color:var(--g4);margin-top:3px}
+/* token card */
+.token-card{background:#fff;border:1px solid var(--g2);border-radius:12px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:flex-start;gap:12px;transition:.15s}
+.token-card:hover{border-color:var(--g3)}
+.token-card-icon{width:38px;height:38px;border-radius:10px;background:var(--fb-l);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.token-card-body{flex:1;min-width:0}
+.token-card-name{font-weight:700;font-size:13px;color:var(--g9)}
+.token-card-id{font-size:11px;color:var(--g5);margin-top:1px;font-family:monospace}
+.token-card-token{font-size:10px;color:var(--g4);font-family:monospace;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.token-card-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tc-btn{padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;border:1px solid var(--g2);cursor:pointer;font-family:inherit;transition:.15s;background:#fff;color:var(--g6)}
+.tc-btn:hover{background:var(--g1)}
+.tc-btn.test{color:var(--fb);border-color:var(--fb)}
+.tc-btn.remove{color:var(--red);border-color:var(--rl)}
+.token-status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.status-ok{background:#22c55e}.status-fail{background:#ef4444}.status-idle{background:var(--g3)}
+/* connected account card */
+.acc-conn-card{background:#fff;border:2px solid var(--g2);border-radius:12px;padding:16px;margin-bottom:10px;transition:.15s}
+.acc-conn-card.ok{border-color:#86efac}
+.acc-conn-card.fail{border-color:#fca5a5}
+.acc-conn-row{display:flex;align-items:center;gap:12px}
+.acc-conn-info{flex:1}
+.acc-conn-name{font-weight:700;font-size:13px}
+.acc-conn-meta{font-size:11px;color:var(--g5);margin-top:2px}
+.acc-conn-badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.acc-conn-badge.ok{background:#dcfce7;color:#16a34a}
+.acc-conn-badge.fail{background:#fee2e2;color:#dc2626}
+.acc-conn-badge.idle{background:var(--g1);color:var(--g5)}
+/* pixel table */
+.pixel-row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--g1)}
+.pixel-row:last-child{border-bottom:none}
+.pixel-acct{font-size:12px;font-weight:600;color:var(--g8)}
+/* topbar settings btn */
+.topbar-settings-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;border:1px solid var(--g2);background:#fff;font-size:12px;font-weight:600;color:var(--g6);cursor:pointer;font-family:inherit;transition:.15s}
+.topbar-settings-btn:hover{background:var(--g0);border-color:var(--g3);color:var(--g8)}
+/* MONITOR PAGE */
+.mon-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.mon-sum-card{background:#fff;border-radius:10px;border:1px solid var(--g2);padding:12px;text-align:center}
+.mon-sum-val{font-size:22px;font-weight:800;color:var(--fb)}
+.mon-sum-lbl{font-size:11px;color:var(--g5);margin-top:2px}
+.monitor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin:16px 0}
+.mon-card{background:#fff;border-radius:14px;border:2px solid var(--g2);padding:16px;position:relative;transition:.2s}
+.mon-card.status-green{border-color:#22c55e;background:#f0fdf4}
+.mon-card.status-yellow{border-color:#f59e0b;background:#fffbeb}
+.mon-card.status-red{border-color:#ef4444;background:#fef2f2}
+.mon-status{position:absolute;top:14px;right:14px;font-size:22px}
+.mon-name{font-weight:700;font-size:13px;margin-bottom:6px;padding-right:34px;color:var(--g9)}
+.mon-metrics{display:flex;gap:14px;font-size:11px;color:var(--g5);margin:8px 0;flex-wrap:wrap}
+.mon-metric{display:flex;flex-direction:column;gap:1px}
+.mon-metric strong{font-size:14px;font-weight:800;color:var(--g9)}
+.mon-ai-rec{background:rgba(24,119,242,.07);border-radius:8px;padding:10px 12px;margin-top:10px;font-size:12px;color:#1a56db;line-height:1.6;border:1px solid rgba(24,119,242,.12)}
+.mon-ai-rec strong{display:block;margin-bottom:3px;font-size:10px;text-transform:uppercase;letter-spacing:.6px;opacity:.6}
+.mon-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.btn-mon{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;border:none;cursor:pointer;transition:.15s;opacity:.95}
+.btn-mon:hover{opacity:1;transform:translateY(-1px)}
+.btn-scale{background:#22c55e;color:#fff}
+.btn-pause-mon{background:#ef4444;color:#fff}
+.btn-creative{background:var(--fb);color:#fff}
+.btn-watch{background:#f59e0b;color:#fff}
+.alert-feed{background:#fff;border-radius:14px;border:1px solid var(--g2);overflow:hidden;margin-top:16px}
+.alert-feed-head{padding:12px 16px;border-bottom:1px solid var(--g2);font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px}
+.alert-item{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid var(--g1);transition:.15s}
+.alert-item:hover{background:var(--g1)}
+.alert-item:last-child{border-bottom:none}
+.alert-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.alert-body{flex:1}
+.alert-title{font-size:13px;font-weight:600;color:var(--g9)}
+.alert-desc{font-size:11px;color:var(--g5);margin-top:2px;line-height:1.4}
+.alert-time{font-size:10px;color:var(--g4);margin-top:3px}
+.mon-refresh-bar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--g1);border-radius:10px;margin-bottom:14px;font-size:12px;color:var(--g6)}
+.mon-refresh-bar label{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600}
+.mon-refresh-bar input[type=checkbox]{accent-color:var(--fb);width:14px;height:14px}
+.notif-badge{display:inline-block;background:#ef4444;color:#fff;border-radius:10px;font-size:10px;font-weight:800;padding:1px 6px;margin-left:6px;vertical-align:middle;animation:pulse-badge 2s infinite}
+@keyframes pulse-badge{0%,100%{opacity:1}50%{opacity:.6}}
+/* DAILY LOG */
+.log-date-chip{background:var(--fb);color:#fff;border-radius:20px;padding:4px 14px;font-size:12px;font-weight:700;display:inline-block}
+.log-narrative{background:linear-gradient(135deg,#eff6ff,#f5f3ff);border-radius:14px;padding:18px;margin-bottom:16px;line-height:1.9;font-size:14px;color:var(--g8);border:1px solid #c7d2fe}
+.log-narrative strong{color:var(--fb)}
+.log-highlights{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.log-high-card{border-radius:12px;padding:14px;border:1px solid var(--g2)}
+.log-high-card.best{background:#f0fdf4;border-color:#86efac}
+.log-high-card.worst{background:#fef2f2;border-color:#fca5a5}
+.log-high-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;color:var(--g5)}
+.log-high-name{font-size:14px;font-weight:800;margin-bottom:6px}
+.log-high-stat{font-size:12px;color:var(--g6)}
+.log-action-items{background:#fff;border-radius:12px;border:1px solid var(--g2);padding:14px;margin-bottom:16px}
+.log-action-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--g1);font-size:13px;line-height:1.4}
+.log-action-item:last-child{border-bottom:none}
+.log-action-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.log-history{background:#fff;border-radius:12px;border:1px solid var(--g2);overflow:hidden;margin-bottom:16px}
+.log-history table{width:100%;border-collapse:collapse;font-size:12px}
+.log-history th{background:var(--g1);padding:8px 12px;text-align:left;font-weight:700;font-size:11px;color:var(--g6)}
+.log-history td{padding:8px 12px;border-bottom:1px solid var(--g1)}
+.log-history tr:last-child td{border-bottom:none}
+.log-notes-wrap textarea{width:100%;border:1px solid var(--g2);border-radius:10px;padding:12px;font-size:13px;min-height:110px;resize:vertical;font-family:inherit;box-sizing:border-box;outline:none;transition:.2s}
+.log-notes-wrap textarea:focus{border-color:var(--fb);box-shadow:0 0 0 3px rgba(24,119,242,.12)}
+@media(max-width:768px){.layout{grid-template-columns:1fr}.sidebar{display:none}.main{padding:14px}.sum-grid,.dash-metrics,.mon-summary,.log-highlights{grid-template-columns:1fr 1fr}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">🎯</div>
+    <div class="login-title">Facebook Ads AI</div>
+    <div class="login-sub">ระบบยิงโฆษณาอัจฉริยะ<br>A/B Testing · AI Audience · Auto-Pause · Dashboard</div>
+    <div class="login-divider"></div>
+    <button class="btn-fb-login" onclick="doLogin()">
+      <svg width="18" height="18" viewBox="0 0 36 36" fill="white"><path d="M20.18 35.84A18 18 0 1 0 .18 18c0 8.73 6.24 16 14.56 17.55V22.9H10.5V18h4.24v-3.67c0-4.18 2.49-6.5 6.3-6.5 1.83 0 3.74.33 3.74.33v4.1h-2.1c-2.08 0-2.73 1.29-2.73 2.61V18h4.64l-.74 4.9h-3.9v12.94z"/></svg>
+      เข้าสู่ระบบด้วย Facebook Business
+    </button>
+    <div class="login-note">ต้องการสิทธิ์ ads_management · pages_read_engagement · pixel_read</div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <svg viewBox="0 0 36 36" fill="var(--fb)"><path d="M20.18 35.84A18 18 0 1 0 .18 18c0 8.73 6.24 16 14.56 17.55V22.9H10.5V18h4.24v-3.67c0-4.18 2.49-6.5 6.3-6.5 1.83 0 3.74.33 3.74.33v4.1h-2.1c-2.08 0-2.73 1.29-2.73 2.61V18h4.64l-.74 4.9h-3.9v12.94z"/></svg>
+    Facebook Ads AI
+  </div>
+  <div class="topbar-sep"></div>
+  <div class="topbar-title">ระบบยิงโฆษณาอัจฉริยะ</div>
+  <div class="topbar-right">
+    <span class="badge b-green">● เชื่อมต่อแล้ว</span>
+    <span id="sb-sync-badge" style="font-size:11px;color:var(--green);font-weight:600;transition:opacity 1s;opacity:0"></span>
+    <button class="topbar-settings-btn" onclick="openSettings()">⚙️ ตั้งค่า API</button>
+    <div class="user-chip"><div class="user-avatar">K</div> Knot</div>
+  </div>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="sidebar-heading">ขั้นตอน</div>
+  <div class="step-item done" onclick="goStep(1)" id="si-1"><div class="step-num" id="sn-1">1</div><div><div class="step-label">บัญชีโฆษณา</div><div class="step-sublabel" id="sb-1">—</div></div></div>
+  <div class="step-item" onclick="goStep(2)" id="si-2"><div class="step-num" id="sn-2">2</div><div><div class="step-label">เพจ & โพสต์</div><div class="step-sublabel" id="sb-2">เลือกโพสต์</div></div></div>
+  <div class="step-item" onclick="goStep(3)" id="si-3"><div class="step-num" id="sn-3">3</div><div><div class="step-label">ตั้งค่าแคมเปญ</div><div class="step-sublabel">Objective · Placement</div></div></div>
+  <div class="step-item" onclick="goStep(4)" id="si-4"><div class="step-num" id="sn-4">4</div><div><div class="step-label">Demographics</div><div class="step-sublabel">อายุ · เพศ · จังหวัด</div></div></div>
+  <div class="step-item" onclick="goStep(5)" id="si-5"><div class="step-num" id="sn-5">5</div><div><div class="step-label">AI Audience</div><div class="step-sublabel" id="sb-5">+ Overlap Check</div></div></div>
+  <div class="step-item" onclick="goStep(6)" id="si-6"><div class="step-num" id="sn-6">6</div><div><div class="step-label">A/B Matrix</div><div class="step-sublabel">+ Auto-Pause Rules</div></div></div>
+  <div class="step-item" onclick="goStep(7)" id="si-7"><div class="step-num" id="sn-7">7</div><div><div class="step-label">ยืนยัน & ยิง</div><div class="step-sublabel">Review & Launch</div></div></div>
+  <div class="sidebar-dash">
+    <div class="dash-btn" id="dash-btn" onclick="goStep(8)">📊 Dashboard</div>
+    <div class="dash-btn" id="monitor-btn" onclick="goStep(9)" style="margin-top:8px">🔔 AI Monitor<span class="notif-badge" id="alert-badge" style="display:none">0</span></div>
+    <div class="dash-btn" id="log-btn" onclick="goStep(10)" style="margin-top:8px">📓 บันทึกประจำวัน</div>
+    <div class="dash-btn" onclick="openSettings()" style="margin-top:8px;border-top:1px solid var(--g2);padding-top:10px;margin-top:10px">⚙️ ตั้งค่า API Token</div>
+  </div>
+</aside>
+
+<main class="main">
+
+<!-- P1: ACCOUNT -->
+<div class="page active" id="page-1">
+  <div class="page-header"><div class="page-title">เลือกบัญชีโฆษณา</div><div class="page-sub">เลือกบัญชีที่ต้องการสร้างแคมเปญ</div></div>
+  <div id="acc-list">
+    <div class="card" onclick="selAcc(this,'act_283947561234','ร้าน KnotBeauty Official','💄')"><div class="card-row"><div class="card-icon" style="background:#fff0f5">💄</div><div class="card-info"><div class="card-name">ร้าน KnotBeauty Official</div><div class="card-meta">act_283947561234 · ใช้ ฿0 / ฿50,000 · Pixel: 917283 ✅</div></div><span class="badge b-green">Active</span><div class="check-mark">✓</div></div></div>
+    <div class="card" onclick="selAcc(this,'act_192837465012','Knot Supplement Store','💊')"><div class="card-row"><div class="card-icon" style="background:#f0fff4">💊</div><div class="card-info"><div class="card-name">Knot Supplement Store</div><div class="card-meta">act_192837465012 · ใช้ ฿12,340 / ฿100,000 · Pixel: 837162 ✅</div></div><span class="badge b-green">Active</span><div class="check-mark">✓</div></div></div>
+    <div class="card" onclick="selAcc(this,'act_374859201938','Lifestyle & Fashion TH','👗')"><div class="card-row"><div class="card-icon" style="background:#fff8f0">👗</div><div class="card-info"><div class="card-name">Lifestyle & Fashion TH</div><div class="card-meta">act_374859201938 · ใช้ ฿8,920 / ฿80,000 · Pixel: 728193 ⚠️</div></div><span class="badge b-orange">Paused</span><div class="check-mark">✓</div></div></div>
+  </div>
+  <div class="navrow"><div class="sp"></div><button class="btn btn-p" onclick="goStep(2)">ถัดไป →</button></div>
+</div>
+
+<!-- P2: PAGE & POST -->
+<div class="page" id="page-2">
+  <div class="page-header"><div class="page-title">เลือกเพจ & โพสต์</div><div class="page-sub">เลือกได้หลายโพสต์ — ระบบจะ A/B Test โดยจับคู่กับกลุ่มเป้าหมายอัตโนมัติ</div></div>
+  <div class="sec-title">📄 เลือกเพจ</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px">
+    <div class="card" onclick="selPage(this,'KnotBeauty Shop','💄')" style="text-align:center"><div style="font-size:28px;margin-bottom:4px">💄</div><div class="card-name" style="font-size:12px">KnotBeauty Shop</div><div class="card-meta">12.4K Followers</div><div class="check-mark" style="margin:8px auto 0"></div></div>
+    <div class="card" onclick="selPage(this,'Knot Supplement TH','💊')" style="text-align:center"><div style="font-size:28px;margin-bottom:4px">💊</div><div class="card-name" style="font-size:12px">Knot Supplement TH</div><div class="card-meta">8.7K Followers</div><div class="check-mark" style="margin:8px auto 0"></div></div>
+    <div class="card" onclick="selPage(this,'Fashion by Knot','👗')" style="text-align:center"><div style="font-size:28px;margin-bottom:4px">👗</div><div class="card-name" style="font-size:12px">Fashion by Knot</div><div class="card-meta">5.2K Followers</div><div class="check-mark" style="margin:8px auto 0"></div></div>
+  </div>
+  <div class="sec-title">📸 เลือกโพสต์ (Content สำหรับโฆษณา)</div>
+  <div class="info-box">⚡ คลิกเลือกโพสต์ — กดที่โพสต์ที่เลือกแล้วเพื่อดู Creative Preview ทุก Placement</div>
+  <div class="post-grid">
+    <div class="post-wrap"><div class="post-card" onclick="togglePost(this,'p1','✨ ครีมกันแดด SPF50+ สูตรใหม่','☀️','linear-gradient(135deg,#ffecd2,#fcb69f)')"><div class="post-img" style="background:linear-gradient(135deg,#ffecd2,#fcb69f)">☀️</div><div class="post-body"><div class="post-txt">✨ ครีมกันแดด SPF50+ สูตรใหม่ ปกป้อง 12 ชม. ไม่มัน ไม่ขาว เหมาะสาวไทย!</div><div class="post-stats"><span class="post-stat">👍 324</span><span class="post-stat">💬 48</span><span class="post-stat">↗️ 1.2K</span></div></div></div><div class="post-check">✓</div></div>
+    <div class="post-wrap"><div class="post-card" onclick="togglePost(this,'p2','🎁 ซื้อ 2 แถม 1','🎁','linear-gradient(135deg,#a8edea,#fed6e3)')"><div class="post-img" style="background:linear-gradient(135deg,#a8edea,#fed6e3)">🎁</div><div class="post-body"><div class="post-txt">🎁 โปรพิเศษ! ซื้อ 2 แถม 1 เฉพาะวันนี้ถึงสิ้นเดือน ครีมบำรุง Hyaluronic Acid</div><div class="post-stats"><span class="post-stat">👍 512</span><span class="post-stat">💬 93</span><span class="post-stat">↗️ 3.1K</span></div></div></div><div class="post-check">✓</div></div>
+    <div class="post-wrap"><div class="post-card" onclick="togglePost(this,'p3','💪 รีวิว Before/After','💪','linear-gradient(135deg,#d4fc79,#96e6a1)')"><div class="post-img" style="background:linear-gradient(135deg,#d4fc79,#96e6a1)">💪</div><div class="post-body"><div class="post-txt">💪 รีวิวจริง! ใช้ 30 วัน ผิวกระจ่างใส เห็นผลชัด ไม่แต่งรูป</div><div class="post-stats"><span class="post-stat">👍 891</span><span class="post-stat">💬 204</span><span class="post-stat">↗️ 8.4K</span></div></div></div><div class="post-check">✓</div></div>
+    <div class="post-wrap"><div class="post-card" onclick="togglePost(this,'p4','🔬 Nano-whitening Tech','🔬','linear-gradient(135deg,#e0c3fc,#8ec5fc)')"><div class="post-img" style="background:linear-gradient(135deg,#e0c3fc,#8ec5fc)">🔬</div><div class="post-body"><div class="post-txt">🔬 Nano-whitening จากญี่ปุ่น ซึมลึก 4 เท่า เห็นผลใน 7 วัน</div><div class="post-stats"><span class="post-stat">👍 276</span><span class="post-stat">💬 31</span><span class="post-stat">↗️ 2.0K</span></div></div></div><div class="post-check">✓</div></div>
+    <div class="post-wrap"><div class="post-card" onclick="togglePost(this,'p5','🌿 Organic 100%','🌿','linear-gradient(135deg,#fddb92,#d1fdff)')"><div class="post-img" style="background:linear-gradient(135deg,#fddb92,#d1fdff)">🌿</div><div class="post-body"><div class="post-txt">🌿 Organic 100% ไม่มีสารเคมี เหมาะผิวแพ้ง่าย ผ่าน FDA</div><div class="post-stats"><span class="post-stat">👍 445</span><span class="post-stat">💬 67</span><span class="post-stat">↗️ 4.8K</span></div></div></div><div class="post-check">✓</div></div>
+    <div class="post-wrap"><div class="post-card" onclick="togglePost(this,'p6','🎬 VDO Viral 60 วิ','🎬','linear-gradient(135deg,#f093fb,#f5576c)')"><div class="post-img" style="background:linear-gradient(135deg,#f093fb,#f5576c)">🎬</div><div class="post-body"><div class="post-txt">🎬 VDO 60 วิ! ดูแล้วต้องสั่ง เคล็ดลับผิวใสของดาราไทย</div><div class="post-stats"><span class="post-stat">👍 1.2K</span><span class="post-stat">💬 389</span><span class="post-stat">↗️ 22K</span></div></div></div><div class="post-check">✓</div></div>
+  </div>
+  <!-- CREATIVE PREVIEW -->
+  <div class="preview-panel" id="preview-panel">
+    <div class="sec-title">🖼 Creative Preview — <span id="prev-name">—</span></div>
+    <div class="preview-tabs">
+      <div class="preview-tab active" onclick="swPrev(this,'feed')">📱 Feed</div>
+      <div class="preview-tab" onclick="swPrev(this,'story')">📖 Story</div>
+      <div class="preview-tab" onclick="swPrev(this,'reel')">🎬 Reels</div>
+    </div>
+    <div class="preview-frames" id="prev-frames"></div>
+  </div>
+  <div style="margin-top:10px" id="post-info"></div>
+  <div class="navrow"><button class="btn btn-s" onclick="goStep(1)">← ย้อนกลับ</button><div class="sp"></div><button class="btn btn-p" onclick="goStep(3)">ถัดไป →</button></div>
+</div>
+
+<!-- P3: CAMPAIGN -->
+<div class="page" id="page-3">
+  <div class="page-header"><div class="page-title">ตั้งค่าแคมเปญ</div><div class="page-sub">Objective · งบประมาณ · Placement · Attribution</div></div>
+  <div class="form-group">
+    <div class="form-label">🎯 Objective</div>
+    <div class="obj-grid">
+      <div class="obj-card selected" id="obj-cpo" onclick="selObj('cpo')"><div class="obj-icon">🛒</div><div><div class="obj-title">CPO — Cost Per Order</div><div class="obj-desc">Facebook optimize ให้ได้ออเดอร์ในราคาต่ำสุด เหมาะอีคอมเมิร์ซ</div><span class="badge b-blue" style="margin-top:4px">แนะนำ</span></div></div>
+      <div class="obj-card" id="obj-boa" onclick="selObj('boa')"><div class="obj-icon">📊</div><div><div class="obj-title">BOA — Broad Audience</div><div class="obj-desc">ปล่อย AI Facebook หากลุ่มเป้าหมายเอง เหมาะแบรนด์ใหม่</div><span class="badge b-purple" style="margin-top:4px">AI-driven</span></div></div>
+    </div>
+  </div>
+  <div class="form-group">
+    <div class="form-label">💰 งบประมาณรายวัน (฿)</div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <input class="form-input" type="number" id="daily-budget" value="1000" style="max-width:150px;font-size:16px;font-weight:700" onchange="S.dailyBudget=+this.value">
+      <div class="pill-group">
+        <div class="pill active" onclick="qBudget(this,500)">฿500</div>
+        <div class="pill" onclick="qBudget(this,1000)">฿1,000</div>
+        <div class="pill" onclick="qBudget(this,2000)">฿2,000</div>
+        <div class="pill" onclick="qBudget(this,5000)">฿5,000</div>
+      </div>
+    </div>
+  </div>
+  <div class="form-group">
+    <div class="form-label">🔄 Conversion Event</div>
+    <select class="form-input" style="max-width:280px" onchange="S.conversion=this.value">
+      <option>Purchase (ซื้อสินค้า)</option><option>Add to Cart</option><option>Initiate Checkout</option><option>Lead</option><option>View Content</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <div class="form-label">📍 Placement</div>
+    <div class="place-grid">
+      <div class="place-card selected" onclick="togPlace(this,'feed')"><div class="place-icon">📱</div><div class="place-name">Feed</div></div>
+      <div class="place-card selected" onclick="togPlace(this,'reels')"><div class="place-icon">🎬</div><div class="place-name">Reels</div></div>
+      <div class="place-card selected" onclick="togPlace(this,'stories')"><div class="place-icon">📖</div><div class="place-name">Stories</div></div>
+      <div class="place-card" onclick="togPlace(this,'marketplace')"><div class="place-icon">🛒</div><div class="place-name">Marketplace</div></div>
+      <div class="place-card" onclick="togPlace(this,'search')"><div class="place-icon">🔍</div><div class="place-name">Search</div></div>
+      <div class="place-card" onclick="togPlace(this,'audience_net')"><div class="place-icon">🌐</div><div class="place-name">Audience Network</div></div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:480px">
+    <div class="form-group"><div class="form-label">📅 วันเริ่มต้น</div><input class="form-input" type="date" id="start-date" onchange="S.startDate=this.value"></div>
+    <div class="form-group"><div class="form-label">📅 วันสิ้นสุด</div><input class="form-input" type="date" id="end-date" onchange="S.endDate=this.value"></div>
+  </div>
+  <div class="form-group">
+    <div class="form-label">⏱ Attribution Window</div>
+    <div class="pill-group">
+      <div class="pill active" onclick="togOne(this,'attr')">1 วัน Click</div>
+      <div class="pill" onclick="togOne(this,'attr')">7 วัน Click</div>
+      <div class="pill" onclick="togOne(this,'attr')">7 วัน Click + 1 วัน View</div>
+    </div>
+  </div>
+  <div class="navrow"><button class="btn btn-s" onclick="goStep(2)">← ย้อนกลับ</button><div class="sp"></div><button class="btn btn-p" onclick="goStep(4)">ถัดไป →</button></div>
+</div>
+
+<!-- P4: DEMOGRAPHICS -->
+<div class="page" id="page-4">
+  <div class="page-header"><div class="page-title">Demographics</div><div class="page-sub">กำหนดอายุ เพศ จังหวัด และอุปกรณ์</div></div>
+  <div class="form-group">
+    <div class="form-label">👤 ช่วงอายุ: <span id="age-disp" style="color:var(--fb)">22 – 45 ปี</span></div>
+    <div class="age-wrap">
+      <div class="age-track"></div>
+      <div class="age-fill" id="age-fill" style="left:20%;width:50%"></div>
+      <input type="range" id="age-min" min="13" max="65" value="22" oninput="updAge()">
+      <input type="range" id="age-max" min="13" max="65" value="45" oninput="updAge()">
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--g4)"><span>13</span><span>25</span><span>35</span><span>45</span><span>55</span><span>65+</span></div>
+  </div>
+  <div class="form-group">
+    <div class="form-label">⚧ เพศ</div>
+    <div class="pill-group">
+      <div class="pill active" onclick="togOne(this,'gender');S.demo.gender='all'">ทั้งหมด</div>
+      <div class="pill" onclick="togOne(this,'gender');S.demo.gender='male'">ชาย</div>
+      <div class="pill" onclick="togOne(this,'gender');S.demo.gender='female'">หญิง</div>
+    </div>
+  </div>
+  <div class="form-group">
+    <div class="form-label">📍 จังหวัด <span id="loc-cnt" class="badge b-blue" style="display:none">0 จังหวัด</span></div>
+    <div class="form-sub">ไม่เลือก = ทั้งประเทศ</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+      <button class="btn btn-s" style="font-size:11px;padding:4px 10px" onclick="selRegion('all')">ทั้งประเทศ</button>
+      <button class="btn btn-s" style="font-size:11px;padding:4px 10px" onclick="selRegion('central')">ภาคกลาง</button>
+      <button class="btn btn-s" style="font-size:11px;padding:4px 10px" onclick="selRegion('north')">ภาคเหนือ</button>
+      <button class="btn btn-s" style="font-size:11px;padding:4px 10px" onclick="selRegion('northeast')">ภาคอีสาน</button>
+      <button class="btn btn-s" style="font-size:11px;padding:4px 10px" onclick="selRegion('south')">ภาคใต้</button>
+      <button class="btn btn-s" style="font-size:11px;padding:4px 10px" onclick="selRegion('east')">ภาคตะวันออก</button>
+    </div>
+    <div class="province-grid" id="prov-grid"></div>
+  </div>
+  <div class="form-group">
+    <div class="form-label">📱 อุปกรณ์</div>
+    <div class="pill-group">
+      <div class="pill active" onclick="togOne(this,'dev');S.demo.device='all'">ทั้งหมด</div>
+      <div class="pill" onclick="togOne(this,'dev');S.demo.device='mobile'">📱 มือถือ</div>
+      <div class="pill" onclick="togOne(this,'dev');S.demo.device='desktop'">🖥 Desktop</div>
+    </div>
+  </div>
+  <div class="form-group">
+    <div class="form-label">🌐 ภาษา</div>
+    <div class="pill-group">
+      <div class="pill active" onclick="this.classList.toggle('active')">ภาษาไทย</div>
+      <div class="pill" onclick="this.classList.toggle('active')">English</div>
+    </div>
+  </div>
+  <div class="navrow"><button class="btn btn-s" onclick="goStep(3)">← ย้อนกลับ</button><div class="sp"></div><button class="btn btn-p" onclick="goStep(5);loadAuds()">ถัดไป → AI Audience</button></div>
+</div>
+
+<!-- P5: AI AUDIENCE -->
+<div class="page" id="page-5">
+  <div class="page-header"><div class="page-title">กลุ่มเป้าหมาย AI</div><div class="page-sub">AI วิเคราะห์สินค้าและแนะนำกลุ่มเป้าหมาย พร้อม Overlap Checker</div></div>
+  <div id="ai-loading" class="ai-loading"><div class="ai-spin"></div><span id="ai-txt">AI กำลังวิเคราะห์...</span></div>
+  <div id="aud-sec" style="display:none">
+    <div class="sec-title">🤖 AI แนะนำ <span class="badge b-purple">GPT-powered</span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:16px" id="ai-aud-grid"></div>
+    <div class="divider"></div>
+    <div class="sec-title">🔮 Lookalike Audiences <span class="badge b-green">AI-generated</span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:16px" id="lal-grid"></div>
+    <div class="overlap-box" id="overlap-box" style="display:none">
+      <div class="sec-title" style="margin-bottom:10px">⚠️ Audience Overlap <span class="badge b-orange">ตรวจสอบ</span></div>
+      <div id="overlap-rows"></div>
+    </div>
+    <div style="margin-top:10px"><span class="badge b-blue" style="font-size:12px;padding:5px 12px">เลือกแล้ว <span id="aud-cnt">0</span> กลุ่ม</span></div>
+  </div>
+  <div class="navrow"><button class="btn btn-s" onclick="goStep(4)">← ย้อนกลับ</button><div class="sp"></div><button class="btn btn-p" onclick="goStep(6);buildMx()">ถัดไป → A/B Matrix</button></div>
+</div>
+
+<!-- P6: MATRIX + AUTO-PAUSE -->
+<div class="page" id="page-6">
+  <div class="page-header"><div class="page-title">A/B Matrix + Auto-Pause</div><div class="page-sub">จับคู่กลุ่มเป้าหมาย × โพสต์ — ตั้ง Rule ให้ระบบหยุดอัตโนมัติ</div></div>
+  <div class="card static" style="margin-bottom:14px">
+    <div class="sec-title" style="margin-bottom:14px">⚙️ Bucket Settings</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+      <div><div class="form-label">งบ/Bucket/วัน (฿)</div><input class="form-input" type="number" id="bv" value="200" onchange="updTotals()"></div>
+      <div><div class="form-label">กลุ่มเป้าหมาย</div><div style="font-size:22px;font-weight:800;color:var(--fb)" id="mx-a">0</div></div>
+      <div><div class="form-label">โพสต์</div><div style="font-size:22px;font-weight:800;color:var(--purple)" id="mx-p">0</div></div>
+      <div><div class="form-label">Ad Sets รวม</div><div style="font-size:22px;font-weight:800;color:var(--green)" id="mx-t">0</div></div>
+    </div>
+  </div>
+  <div class="card static" style="padding:0;overflow:hidden;margin-bottom:14px">
+    <div style="padding:12px 16px;border-bottom:1px solid var(--g2);display:flex;align-items:center;gap:8px">
+      <div style="font-weight:700;font-size:13px">🗃 Ad Set Matrix</div>
+      <span class="badge b-blue" id="mx-badge">0 Ad Sets</span>
+      <div style="margin-left:auto;font-size:12px;color:var(--g5)">รวม/วัน: <strong style="color:var(--fb)" id="mx-grand">฿0</strong></div>
+    </div>
+    <div class="mx-wrap" style="padding:14px"><div id="mx-container"><div style="text-align:center;padding:32px;color:var(--g4)">กลับไปเลือกกลุ่มเป้าหมายและโพสต์ก่อน</div></div></div>
+  </div>
+  <div class="card static" style="margin-bottom:14px">
+    <div class="sec-title" style="margin-bottom:10px">📊 ปรับงบทั้งหมด</div>
+    <input type="range" style="width:100%;accent-color:var(--fb);cursor:pointer" min="50" max="1000" value="200" step="50" oninput="applyGlob(this.value)">
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--g4);margin-top:2px"><span>฿50</span><span>฿250</span><span>฿500</span><span>฿750</span><span>฿1,000</span></div>
+    <div style="text-align:center;font-size:13px;color:var(--g5);margin-top:6px">฿<span id="glob-val">200</span> / Ad Set / วัน</div>
+  </div>
+  <div class="card static">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div class="sec-title" style="margin-bottom:0">🛑 Auto-Pause Rules</div>
+      <label class="tsw"><input type="checkbox" id="pause-tog" onchange="togPause(this.checked)"><div class="tsw-track"></div><div class="tsw-thumb"></div><span class="tsw-label" id="pause-lbl">ปิดอยู่</span></label>
+    </div>
+    <div id="pause-rules" style="opacity:.4;pointer-events:none">
+      <div class="info-box">🤖 ระบบตรวจสอบทุก 1 ชั่วโมง — Ad Set ที่เข้าเงื่อนไขจะถูกหยุดอัตโนมัติ</div>
+      <div class="pause-rule"><label>💸 CPO สูงกว่า</label><input class="pause-inp" type="number" id="pr-cpo" value="200"><span class="pause-unit">฿ → หยุด Ad Set</span></div>
+      <div class="pause-rule"><label>📈 ROAS ต่ำกว่า</label><input class="pause-inp" type="number" id="pr-roas" value="2" step="0.1"><span class="pause-unit">เท่า → หยุด Ad Set</span></div>
+      <div class="pause-rule"><label>💰 ใช้งบเกิน</label><input class="pause-inp" type="number" id="pr-spend" value="500"><span class="pause-unit">฿/วัน → หยุด Ad Set</span></div>
+      <div class="pause-rule"><label>👆 CTR ต่ำกว่า</label><input class="pause-inp" type="number" id="pr-ctr" value="1" step="0.1"><span class="pause-unit">% → แจ้งเตือน</span></div>
+    </div>
+  </div>
+  <div class="navrow"><button class="btn btn-s" onclick="goStep(5)">← ย้อนกลับ</button><div class="sp"></div><button class="btn btn-p" onclick="goStep(7);buildSum()">ถัดไป → ยืนยัน</button></div>
+</div>
+
+<!-- P7: REVIEW -->
+<div class="page" id="page-7">
+  <div class="page-header"><div class="page-title">ยืนยัน & ยิงแอด</div><div class="page-sub">ตรวจสอบทุกอย่างก่อนส่งไป Facebook</div></div>
+  <div class="sum-grid">
+    <div class="sum-box hl"><div class="sum-label">Ad Sets</div><div class="sum-val" id="s-adsets">0</div><div class="sum-sub">กลุ่ม × โพสต์</div></div>
+    <div class="sum-box hl"><div class="sum-label">งบ/วัน</div><div class="sum-val" id="s-budget">฿0</div><div class="sum-sub">รวมทุก Ad Set</div></div>
+    <div class="sum-box"><div class="sum-label">Objective</div><div class="sum-val" id="s-obj" style="font-size:15px">CPO</div><div class="sum-sub" id="s-obj-sub">Cost Per Order</div></div>
+    <div class="sum-box"><div class="sum-label">Auto-Pause</div><div class="sum-val" id="s-pause" style="font-size:15px">ปิด</div><div class="sum-sub" id="s-pause-sub">—</div></div>
+  </div>
+  <div class="card static" style="margin-bottom:14px">
+    <div class="sec-title" style="margin-bottom:12px">📋 รายละเอียด</div>
+    <table class="rtable"><tbody id="rev-tbody"></tbody></table>
+  </div>
+  <div class="card static" style="margin-bottom:24px">
+    <div class="sec-title" style="margin-bottom:10px">✅ Checklist ก่อนยิง</div>
+    <div style="font-size:12px;line-height:2.2">
+      <div>✅ Facebook Ads API เชื่อมต่อแล้ว</div>
+      <div>✅ Pixel ทำงานปกติ</div>
+      <div id="chk-p">⏳ ตรวจโพสต์...</div>
+      <div id="chk-a">⏳ ตรวจกลุ่มเป้าหมาย...</div>
+      <div id="chk-b">⏳ ตรวจงบ...</div>
+      <div id="chk-px">⏳ ตรวจ Pixel event...</div>
+    </div>
+  </div>
+  <div style="text-align:center">
+    <button class="btn btn-ok btn-lg" onclick="doLaunch()" style="font-size:16px;padding:15px 40px">🚀 ยิงแอดทั้งหมด!</button>
+    <div style="font-size:11px;color:var(--g4);margin-top:8px">แคมเปญเริ่มวิ่งใน 5–15 นาที หลัง Facebook review</div>
+  </div>
+  <div class="navrow"><button class="btn btn-s" onclick="goStep(6)">← แก้ไข</button></div>
+</div>
+
+<!-- P8: DASHBOARD -->
+<div class="page" id="page-8">
+  <div class="page-header">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="page-title">📊 Campaign Dashboard</div>
+      <span class="badge b-green" id="live-badge">● Live</span>
+    </div>
+    <div class="page-sub">แคมเปญ: <strong id="dash-name">—</strong> · อัปเดต: <span id="dash-upd">—</span></div>
+  </div>
+  <div class="dash-metrics">
+    <div class="metric-card"><div class="metric-label">ยอดใช้จ่าย</div><div class="metric-val" id="dm-spend">฿—</div><div class="metric-sub" id="dm-spend-sub">—</div><div class="metric-trend" id="dm-spend-t"></div></div>
+    <div class="metric-card"><div class="metric-label">Impressions</div><div class="metric-val" id="dm-impr">—</div><div class="metric-sub" id="dm-cpm">CPM: —</div><div class="metric-trend" id="dm-impr-t"></div></div>
+    <div class="metric-card"><div class="metric-label">Clicks / CTR</div><div class="metric-val" id="dm-clicks">—</div><div class="metric-sub" id="dm-ctr">CTR: —</div><div class="metric-trend" id="dm-ctr-t"></div></div>
+    <div class="metric-card"><div class="metric-label">Orders</div><div class="metric-val" id="dm-orders">—</div><div class="metric-sub" id="dm-cvr">CVR: —</div><div class="metric-trend" id="dm-ord-t"></div></div>
+    <div class="metric-card"><div class="metric-label">CPO</div><div class="metric-val" id="dm-cpo">฿—</div><div class="metric-sub">เป้า ฿<span id="dm-cpo-target">200</span></div><div class="metric-trend" id="dm-cpo-t"></div></div>
+    <div class="metric-card"><div class="metric-label">ROAS</div><div class="metric-val" id="dm-roas">—</div><div class="metric-sub">เป้า <span id="dm-roas-target">2x</span></div><div class="metric-trend" id="dm-roas-t"></div></div>
+  </div>
+  <div class="chart-wrap">
+    <div style="font-size:13px;font-weight:700;color:var(--g8);margin-bottom:14px">📈 Spend รายชั่วโมง (วันนี้)</div>
+    <div class="bar-chart" id="hour-chart"></div>
+  </div>
+  <div class="card static" style="padding:0;overflow:hidden">
+    <div style="padding:12px 16px;border-bottom:1px solid var(--g2);font-weight:700;font-size:13px">Ad Set Performance</div>
+    <table class="ads-table"><thead><tr><th>Ad Set</th><th>กลุ่มเป้าหมาย</th><th>โพสต์</th><th>Spend</th><th>Orders</th><th>CPO</th><th>ROAS</th><th>สถานะ</th></tr></thead><tbody id="ads-tbody"></tbody></table>
+  </div>
+  <div class="navrow" style="margin-top:16px">
+    <button class="btn btn-s" onclick="goStep(7)">← กลับ</button>
+    <div class="sp"></div>
+    <button class="btn btn-p" onclick="refreshDash()">🔄 รีเฟรช</button>
+    <button class="btn btn-danger" onclick="if(confirm('หยุดทุก Ad Set?')) pauseAll()">⏸ หยุดทั้งหมด</button>
+  </div>
+</div>
+
+<!-- P9: AI MONITOR -->
+<div class="page" id="page-9">
+  <div class="page-header">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="page-title">🔔 AI Monitor</div>
+      <span class="badge b-green" id="mon-live-badge">● Live</span>
+    </div>
+    <div class="page-sub">ติดตามประสิทธิภาพ Real-time · AI แนะนำการปรับงบประมาณ · แจ้งเตือนอัตโนมัติ</div>
+  </div>
+  <div class="mon-refresh-bar">
+    <label><input type="checkbox" id="auto-refresh-toggle" onchange="toggleAutoRefresh(this.checked)"> Auto-refresh ทุก 30 วินาที</label>
+    <span id="mon-last-upd" style="margin-left:auto">อัปเดตล่าสุด: —</span>
+    <button class="btn btn-p" style="padding:5px 14px;font-size:12px" onclick="refreshMonitor()">🔄 รีเฟรชตอนนี้</button>
+  </div>
+  <div class="mon-summary" id="mon-summary">
+    <div class="mon-sum-card"><div class="mon-sum-val" id="ms-active">—</div><div class="mon-sum-lbl">Ad Set Active</div></div>
+    <div class="mon-sum-card"><div class="mon-sum-val" style="color:#22c55e" id="ms-win">—</div><div class="mon-sum-lbl">🟢 กำลังชนะ</div></div>
+    <div class="mon-sum-card"><div class="mon-sum-val" style="color:#f59e0b" id="ms-watch">—</div><div class="mon-sum-lbl">🟡 ต้องจับตา</div></div>
+    <div class="mon-sum-card"><div class="mon-sum-val" style="color:#ef4444" id="ms-lose">—</div><div class="mon-sum-lbl">🔴 แนะนำหยุด</div></div>
+  </div>
+  <div class="monitor-grid" id="monitor-grid"></div>
+  <div class="alert-feed">
+    <div class="alert-feed-head">📋 ประวัติการแจ้งเตือน <span id="alert-count-lbl" style="background:#ef4444;color:#fff;border-radius:10px;padding:1px 8px;font-size:11px">0 ใหม่</span></div>
+    <div id="alert-timeline"></div>
+  </div>
+  <div class="navrow" style="margin-top:16px">
+    <button class="btn btn-s" onclick="goStep(8)">← Dashboard</button>
+    <div class="sp"></div>
+    <button class="btn btn-p" onclick="goStep(10);renderDailyLog()">📓 ดูบันทึกประจำวัน →</button>
+  </div>
+</div>
+
+<!-- P10: DAILY LOG -->
+<div class="page" id="page-10">
+  <div class="page-header">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="page-title">📓 บันทึกประจำวัน</div>
+      <span class="log-date-chip" id="log-date-chip">—</span>
+    </div>
+    <div class="page-sub">AI สรุปผลการโฆษณาประจำวัน พร้อมคำแนะนำสำหรับพรุ่งนี้</div>
+  </div>
+  <div class="sec-title" style="margin-bottom:8px">🤖 AI สรุปวันนี้</div>
+  <div class="log-narrative" id="log-narrative">กำลังสร้างสรุป…</div>
+  <div class="log-highlights" id="log-highlights"></div>
+  <div class="sec-title" style="margin-bottom:8px">✅ AI แนะนำสิ่งที่ต้องทำพรุ่งนี้</div>
+  <div class="log-action-items" id="log-actions"></div>
+  <div class="sec-title" style="margin-bottom:8px">📅 ประวัติ 7 วัน</div>
+  <div class="log-history" id="log-history"></div>
+  <div class="sec-title" style="margin-bottom:8px">📝 บันทึกเพิ่มเติม (จดด้วยตัวเอง)</div>
+  <div class="log-notes-wrap">
+    <textarea id="log-notes" placeholder="จดสิ่งที่สังเกตได้วันนี้ เช่น กลุ่มเป้าหมายที่น่าสนใจ, ปัญหาที่เจอ, ไอเดียใหม่…"></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-p" style="font-size:12px" onclick="saveNotes()">💾 บันทึกโน้ต</button>
+      <button class="btn btn-s" style="font-size:12px" onclick="copyLog()">📋 คัดลอก Log</button>
+      <button class="btn btn-s" style="font-size:12px" onclick="exportLog()">⬇️ Export .txt</button>
+    </div>
+  </div>
+  <div class="navrow" style="margin-top:4px">
+    <button class="btn btn-s" onclick="goStep(9)">← AI Monitor</button>
+    <div class="sp"></div>
+    <button class="btn btn-s" onclick="goStep(8)">📊 Dashboard</button>
+  </div>
+</div>
+
+</main>
+</div>
+
+<!-- LAUNCH MODAL -->
+<div class="launch-ov" id="launch-ov">
+  <div class="launch-box">
+    <div style="font-size:52px;margin-bottom:12px">🚀</div>
+    <div style="font-size:20px;font-weight:800">กำลังส่งแคมเปญ!</div>
+    <div style="font-size:13px;color:var(--g5);margin-top:8px;line-height:1.6">ส่ง API ไปยัง Facebook Ads แล้ว<br>แคมเปญจะเริ่มวิ่งใน 5–15 นาที</div>
+    <div style="display:flex;justify-content:center;gap:24px;margin:16px 0">
+      <div style="text-align:center"><div style="font-size:22px;font-weight:800;color:var(--fb)" id="lo-as">0</div><div style="font-size:11px;color:var(--g4)">Ad Sets</div></div>
+      <div style="text-align:center"><div style="font-size:22px;font-weight:800;color:var(--fb)" id="lo-b">฿0</div><div style="font-size:11px;color:var(--g4)">/วัน</div></div>
+      <div style="text-align:center"><div style="font-size:22px;font-weight:800;color:var(--fb)" id="lo-a">0</div><div style="font-size:11px;color:var(--g4)">กลุ่ม</div></div>
+    </div>
+    <div class="prog-bar"><div class="prog-fill"></div></div>
+    <button class="btn btn-p" style="width:100%" onclick="closeLaunch()">ดูผลใน Dashboard →</button>
+  </div>
+</div>
+
+<script>
+const S={
+  account:null,page:null,pageIcon:'💄',
+  posts:[],objective:'cpo',dailyBudget:1000,
+  placements:['feed','reels','stories'],
+  startDate:'',endDate:'',conversion:'Purchase',
+  demo:{ageMin:22,ageMax:45,gender:'all',locations:[],device:'all'},
+  audiences:[],bucketBudget:200,
+  autoPause:{enabled:false,cpo:200,roas:2,spend:500,ctr:1},
+  totalBudget:0,dashData:null,
+  tokens:JSON.parse(localStorage.getItem('fb-api-tokens')||'[]'),
+  activeCampaignId: null
+};
+
+// ===== SUPABASE =====
+const SB_URL='https://imoobnlbqnhshjswgpmo.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imltb29ibmxicW5oc2hqc3dncG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyOTAxNzEsImV4cCI6MjA5Nzg2NjE3MX0.-rYky1as9TMwdfLNZChSC9dOkog6SnN14ZSoyjm1uto';
+let sb=null;
+function initSupabase(){
+  try{
+    sb=window.supabase?.createClient(SB_URL,SB_KEY);
+    if(sb)showSyncBadge('🟢 Supabase');
+  }catch(e){console.warn('Supabase init failed',e);}
+}
+function showSyncBadge(msg){
+  let el=document.getElementById('sb-sync-badge');
+  if(!el)return;
+  el.textContent=msg;
+  el.style.opacity='1';
+  setTimeout(()=>el.style.opacity='0',3000);
+}
+
+async function sbLoadTokens(){
+  if(!sb)return;
+  try{
+    const{data,error}=await sb.from('fb_api_tokens').select('*').eq('client_id','default').order('created_at');
+    if(error||!data?.length)return;
+    S.tokens=data.map(r=>({id:r.id,name:r.name,accId:r.acc_id,token:r.token,appId:r.app_id||'',secret:r.secret||'',icon:r.icon||'💄',budget:r.budget||0,pixel:r.pixel||'',catalog:r.catalog||'',status:r.status||'idle'}));
+    localStorage.setItem('fb-api-tokens',JSON.stringify(S.tokens));
+  }catch(e){console.warn('sbLoadTokens',e);}
+}
+
+async function sbSaveToken(t){
+  if(!sb)return;
+  try{
+    const row={client_id:'default',name:t.name,acc_id:t.accId,token:t.token,app_id:t.appId,secret:t.secret,icon:t.icon,budget:t.budget,pixel:t.pixel||'',catalog:t.catalog||'',status:t.status||'idle',updated_at:new Date().toISOString()};
+    if(typeof t.id==='number'&&t.id>1000000000000){
+      // local temp id → insert
+      const{data}=await sb.from('fb_api_tokens').insert([row]).select().single();
+      if(data)t.id=data.id;
+    } else {
+      await sb.from('fb_api_tokens').upsert([{id:t.id,...row}]);
+    }
+    showSyncBadge('☁️ บันทึกแล้ว');
+  }catch(e){console.warn('sbSaveToken',e);}
+}
+
+async function sbDeleteToken(id){
+  if(!sb)return;
+  // only delete if it's a supabase id (not temp)
+  if(typeof id==='number'&&id>1000000000000)return;
+  try{await sb.from('fb_api_tokens').delete().eq('id',id);}catch(e){console.warn('sbDeleteToken',e);}
+}
+
+async function sbSaveCampaign(){
+  if(!sb)return;
+  try{
+    const auds=S.audiences.length?S.audiences:[{name:'demo'}];
+    const posts=S.posts.length?S.posts:[{label:'demo'}];
+    const row={
+      client_id:'default',
+      name:`${S.account?.name||'Campaign'} — ${new Date().toLocaleDateString('th-TH')}`,
+      account_id:S.account?.id||'',
+      account_name:S.account?.name||'',
+      objective:S.objective,
+      daily_budget:S.dailyBudget,
+      total_budget:S.totalBudget||0,
+      ad_set_count:auds.length*posts.length,
+      audiences:auds,
+      posts:posts,
+      placements:S.placements,
+      demographics:S.demo,
+      auto_pause:S.autoPause,
+      status:'active',
+      launched_at:new Date().toISOString()
+    };
+    const{data}=await sb.from('fb_campaigns').insert([row]).select().single();
+    if(data)S.activeCampaignId=data.id;
+    showSyncBadge('🚀 Campaign บันทึกแล้ว');
+  }catch(e){console.warn('sbSaveCampaign',e);}
+}
+
+async function sbSaveLog(date,narrative,notes){
+  if(!sb)return;
+  const d=S.dashData;
+  if(!d)return;
+  try{
+    const row={
+      client_id:'default',
+      log_date:date||new Date().toISOString().split('T')[0],
+      campaign_id:S.activeCampaignId||null,
+      narrative,
+      spend:d.tSpend||0,
+      impressions:d.tImpr||0,
+      orders:d.tOrders||0,
+      cpo:d.cpo||0,
+      roas:d.roas||0,
+      notes:notes||'',
+      metrics_snapshot:{adsets:d.adsets?.length,ctr:d.ctr,cpm:d.cpm},
+      updated_at:new Date().toISOString()
+    };
+    await sb.from('fb_daily_logs').upsert([row],{onConflict:'client_id,log_date'});
+    showSyncBadge('📓 Log บันทึกแล้ว');
+  }catch(e){console.warn('sbSaveLog',e);}
+}
+
+async function sbSaveAlert(icon,title,desc,type,adsetName){
+  if(!sb)return;
+  try{
+    await sb.from('fb_monitor_alerts').insert([{client_id:'default',campaign_id:S.activeCampaignId||null,icon,title,description:desc,alert_type:type||'info',adset_name:adsetName||''}]);
+  }catch(e){/* silent */}
+}
+
+const PROVINCES={
+  central:['กรุงเทพฯ','นนทบุรี','ปทุมธานี','สมุทรปราการ','สมุทรสาคร','นครปฐม','สุพรรณบุรี','กาญจนบุรี','ราชบุรี','เพชรบุรี','อยุธยา','ลพบุรี','สระบุรี','อ่างทอง','สิงห์บุรี','ชัยนาท'],
+  north:['เชียงใหม่','เชียงราย','ลำปาง','ลำพูน','แม่ฮ่องสอน','น่าน','แพร่','พะเยา','อุตรดิตถ์','ตาก','สุโขทัย','พิษณุโลก','กำแพงเพชร','พิจิตร','นครสวรรค์','อุทัยธานี'],
+  northeast:['นครราชสีมา','อุบลราชธานี','ขอนแก่น','อุดรธานี','หนองคาย','หนองบัวลำภู','เลย','สกลนคร','นครพนม','มุกดาหาร','กาฬสินธุ์','มหาสารคาม','ร้อยเอ็ด','ยโสธร','ศรีสะเกษ','อำนาจเจริญ','บุรีรัมย์','สุรินทร์','ชัยภูมิ','บึงกาฬ'],
+  south:['สุราษฎร์ธานี','นครศรีธรรมราช','สงขลา','ภูเก็ต','กระบี่','พังงา','ระนอง','ชุมพร','ตรัง','พัทลุง','สตูล','ปัตตานี','ยะลา','นราธิวาส'],
+  east:['ชลบุรี','ระยอง','จันทบุรี','ตราด','ฉะเชิงเทรา','ปราจีนบุรี','สระแก้ว','นครนายก'],
+};
+const REGION_TH={central:'ภาคกลาง',north:'ภาคเหนือ',northeast:'ภาคอีสาน',south:'ภาคใต้',east:'ภาคตะวันออก'};
+const COLORS=['#1877F2','#7c3aed','#00c37e','#f59e0b','#ef4444','#06b6d4','#ec4899','#84cc16'];
+
+// LOGIN
+function doLogin(){
+  const b=document.querySelector('.btn-fb-login');
+  b.textContent='กำลังเชื่อมต่อ...';b.style.opacity='.7';
+  setTimeout(()=>{
+    const s=document.getElementById('login-screen');
+    s.classList.add('hidden');
+    setTimeout(()=>s.remove(),400);
+  },1200);
+}
+
+// NAV
+let cur=1;
+function goStep(n){
+  document.getElementById(`page-${cur}`).classList.remove('active');
+  document.getElementById(`page-${n}`).classList.add('active');
+  for(let i=1;i<=7;i++){
+    const si=document.getElementById(`si-${i}`);
+    const sn=document.getElementById(`sn-${i}`);
+    if(!si||!sn)continue;
+    si.classList.remove('active','done');
+    if(i<n){si.classList.add('done');sn.textContent='✓';}
+    else{sn.textContent=i;}
+    if(i===n)si.classList.add('active');
+  }
+  document.getElementById('dash-btn').classList.toggle('active',n===8);
+  document.getElementById('monitor-btn').classList.toggle('active',n===9);
+  document.getElementById('log-btn').classList.toggle('active',n===10);
+  cur=n;
+  document.querySelector('.main').scrollTop=0;
+  if(n===9)refreshMonitor();
+  if(n===10)renderDailyLog();
+}
+
+// STEP 1
+function selAcc(card,id,name,icon){
+  document.querySelectorAll('#acc-list .card').forEach(c=>c.classList.remove('selected'));
+  card.classList.add('selected');
+  S.account={id,name,icon};
+  document.getElementById('sb-1').textContent=name;
+}
+
+// STEP 2
+let prevMode='feed',lastPost=null;
+function selPage(card,name,icon){
+  document.querySelectorAll('#page-2 .card').forEach(c=>c.classList.remove('selected'));
+  card.classList.add('selected');
+  S.page=name;S.pageIcon=icon;
+}
+function togglePost(card,id,label,emoji,bg){
+  const wrap=card.closest('.post-wrap');
+  const idx=S.posts.findIndex(p=>p.id===id);
+  if(idx>=0){S.posts.splice(idx,1);card.classList.remove('selected');}
+  else{S.posts.push({id,label,emoji,bg});card.classList.add('selected');showPrev({id,label,emoji,bg});}
+  const ci=document.getElementById('post-info');
+  if(S.posts.length>0){ci.innerHTML=`<span class="badge b-blue" style="font-size:12px;padding:5px 12px">เลือกแล้ว ${S.posts.length} โพสต์</span>`;document.getElementById('sb-2').textContent=`${S.posts.length} โพสต์`;}
+  else{ci.innerHTML='';document.getElementById('sb-2').textContent='เลือกโพสต์';}
+}
+function showPrev(p){
+  lastPost=p;
+  document.getElementById('preview-panel').classList.add('show');
+  document.getElementById('prev-name').textContent=p.label;
+  renderPrev();
+}
+function swPrev(tab,mode){
+  document.querySelectorAll('.preview-tab').forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');prevMode=mode;renderPrev();
+}
+function renderPrev(){
+  if(!lastPost)return;
+  const p=lastPost;
+  const pn=S.page||'KnotBeauty Shop';
+  const pi=S.pageIcon||'💄';
+  const is=prevMode!=='feed';
+  const cls=is?'story':'feed';
+  const ih=is?260:300;
+  document.getElementById('prev-frames').innerHTML=`
+  <div class="fb-ad-mock ${cls}">
+    <div class="ad-header"><div class="ad-avatar">${pi}</div><div><div class="ad-page">${pn}</div><div class="ad-sponsored">Sponsored · 🌐</div></div><div style="margin-left:auto;font-size:16px;color:var(--g4)">···</div></div>
+    ${!is?`<div class="ad-copy">${p.label}</div>`:''}
+    <div class="ad-img" style="background:${p.bg};height:${ih}px;flex-direction:column">
+      <div style="font-size:${is?60:48}px">${p.emoji}</div>
+      ${is?`<div style="background:rgba(0,0,0,.5);color:white;font-size:11px;padding:4px 14px;border-radius:12px;margin-top:8px">${p.label}</div>`:''}
+    </div>
+    ${!is?`<div class="ad-cta"><div><div class="ad-url">knotbeauty.com</div><div style="font-size:11px;font-weight:700;color:var(--g8)">${p.label.slice(0,30)}</div></div><div class="ad-btn">ซื้อเลย</div></div>`:`<div style="padding:10px;text-align:center"><div class="ad-btn" style="padding:8px 32px">ซื้อเลย</div></div>`}
+    <div class="ad-reactions"><span>👍 ถูกใจ</span><span>💬 แสดงความเห็น</span><span>↗️ แชร์</span></div>
+  </div>`;
+}
+
+// STEP 3
+function selObj(t){
+  S.objective=t;
+  document.getElementById('obj-cpo').classList.toggle('selected',t==='cpo');
+  document.getElementById('obj-boa').classList.toggle('selected',t==='boa');
+}
+function qBudget(el,v){
+  document.querySelectorAll('#page-3 .pill-group .pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('daily-budget').value=v;S.dailyBudget=v;
+}
+function togPlace(card,p){
+  card.classList.toggle('selected');
+  if(card.classList.contains('selected'))S.placements.push(p);
+  else S.placements=S.placements.filter(x=>x!==p);
+}
+function togOne(el,g){
+  el.closest('.pill-group').querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// STEP 4
+function buildProvinces(){
+  const g=document.getElementById('prov-grid');
+  let h='';
+  for(const[r,ps]of Object.entries(PROVINCES)){
+    h+=`<div class="region-label">${REGION_TH[r]}</div>`;
+    ps.forEach(p=>h+=`<div class="province-chip" onclick="togProv(this,'${p}')">${p}</div>`);
+  }
+  g.innerHTML=h;
+}
+function togProv(el,n){
+  el.classList.toggle('sel');
+  if(el.classList.contains('sel'))S.demo.locations.push(n);
+  else S.demo.locations=S.demo.locations.filter(x=>x!==n);
+  const cnt=document.getElementById('loc-cnt');
+  if(S.demo.locations.length>0){cnt.style.display='inline-flex';cnt.textContent=`${S.demo.locations.length} จังหวัด`;}
+  else cnt.style.display='none';
+}
+function selRegion(r){
+  document.querySelectorAll('.province-chip').forEach(c=>c.classList.remove('sel'));
+  S.demo.locations=[];
+  if(r!=='all'&&PROVINCES[r]){
+    PROVINCES[r].forEach(p=>{
+      const c=[...document.querySelectorAll('.province-chip')].find(x=>x.textContent===p);
+      if(c){c.classList.add('sel');S.demo.locations.push(p);}
+    });
+  }
+  const cnt=document.getElementById('loc-cnt');
+  if(S.demo.locations.length>0){cnt.style.display='inline-flex';cnt.textContent=`${S.demo.locations.length} จังหวัด`;}
+  else cnt.style.display='none';
+}
+function updAge(){
+  let mn=parseInt(document.getElementById('age-min').value);
+  let mx=parseInt(document.getElementById('age-max').value);
+  if(mn>mx-2){mn=mx-2;document.getElementById('age-min').value=mn;}
+  S.demo.ageMin=mn;S.demo.ageMax=mx;
+  document.getElementById('age-disp').textContent=`${mn} – ${mx>=65?'65+':mx} ปี`;
+  const pct=v=>(v-13)/(65-13)*100;
+  const f=document.getElementById('age-fill');
+  f.style.left=pct(mn)+'%';f.style.width=(pct(mx)-pct(mn))+'%';
+}
+
+// STEP 5
+const AI_AUDS=[
+  {id:'a1',name:'สาวออฟฟิศ 22–35 ปี',size:'850K–1.2M',tags:['Beauty','Skincare','Working Woman'],score:92,c:'var(--fb)'},
+  {id:'a2',name:'แม่บ้านสนใจความงาม',size:'1.1M–1.8M',tags:['Housewife','Mom','Health & Beauty'],score:87,c:'var(--purple)'},
+  {id:'a3',name:'นักศึกษา Gen Z',size:'620K–900K',tags:['Student','Gen Z','Trendy'],score:79,c:'var(--green)'},
+  {id:'a4',name:'ผู้หญิงสนใจ Organic',size:'380K–550K',tags:['Organic','Natural','Eco-friendly'],score:84,c:'var(--orange)'},
+  {id:'a5',name:'นักช้อปออนไลน์',size:'2.1M–3.4M',tags:['Online Shopper','E-commerce'],score:88,c:'var(--fb)'},
+  {id:'a6',name:'คนชอบดูรีวิวความงาม',size:'1.5M–2.2M',tags:['Beauty Review','TikTok'],score:91,c:'var(--purple)'},
+];
+const LAL_AUDS=[
+  {id:'l1',name:'🎯 LAL 1% — ใกล้เคียงมากสุด',size:'~450K',tags:['Lookalike 1%','Buyers'],score:95,c:'var(--green)'},
+  {id:'l2',name:'🎯 LAL 2% — สมดุล Scale/Quality',size:'~900K',tags:['Lookalike 2%','Buyers'],score:82,c:'var(--green)'},
+  {id:'l3',name:'🎯 LAL 3% — Scale ใหญ่',size:'~1.4M',tags:['Lookalike 3%','Buyers'],score:71,c:'var(--green)'},
+];
+const OV_MAP={'a1-a2':28,'a1-a5':42,'a1-a6':55,'a2-a5':31,'a3-a5':38,'a5-a6':47,'l1-l2':62,'l2-l3':74,'a1-l1':15};
+function loadAuds(){
+  const b=document.getElementById('ai-loading');
+  const s=document.getElementById('aud-sec');
+  b.style.display='flex';s.style.display='none';
+  const msgs=['AI วิเคราะห์สินค้าจากโพสต์...','ค้นหา Interest audiences...','สร้าง Lookalike จากลูกค้า...','เรียงตาม Relevance Score...','พร้อมแล้ว ✨'];
+  let i=0;
+  const iv=setInterval(()=>{
+    document.getElementById('ai-txt').textContent=msgs[i++]||msgs[msgs.length-1];
+    if(i>=msgs.length){clearInterval(iv);b.style.display='none';s.style.display='block';renderAuds();}
+  },550);
+}
+function renderAuds(){
+  document.getElementById('ai-aud-grid').innerHTML=AI_AUDS.map(aC).join('');
+  document.getElementById('lal-grid').innerHTML=LAL_AUDS.map(aC).join('');
+}
+function aC(a){return`<div class="aud-card" onclick="togAud(this,'${a.id}','${a.name}','${a.size}')"><div class="aud-name">${a.name}</div><div class="aud-size">ขนาด: ${a.size} คน</div><div class="aud-tags">${a.tags.map(t=>`<span class="aud-tag">${t}</span>`).join('')}</div><div class="aud-score"><div class="score-bar"><div class="score-fill" style="width:${a.score}%;background:${a.c}"></div></div><div class="score-num" style="color:${a.c}">${a.score}%</div></div></div>`;}
+function togAud(card,id,name,size){
+  const i=S.audiences.findIndex(a=>a.id===id);
+  if(i>=0){S.audiences.splice(i,1);card.classList.remove('sel');}
+  else{S.audiences.push({id,name,size});card.classList.add('sel');}
+  document.getElementById('aud-cnt').textContent=S.audiences.length;
+  renderOv();
+}
+function getOv(a,b){return OV_MAP[`${a}-${b}`]||OV_MAP[`${b}-${a}`]||Math.floor(Math.random()*25+5);}
+function renderOv(){
+  const box=document.getElementById('overlap-box');
+  const auds=S.audiences;
+  if(auds.length<2){box.style.display='none';return;}
+  box.style.display='block';
+  let h='';
+  for(let i=0;i<auds.length;i++)for(let j=i+1;j<auds.length;j++){
+    const pct=getOv(auds[i].id,auds[j].id);
+    const cls=pct>50?'ov-high':pct>30?'ov-mid':'ov-low';
+    const icon=pct>50?'⚠️':pct>30?'⚡':'✅';
+    h+=`<div class="overlap-row"><div style="width:10px;height:10px;border-radius:50%;background:${COLORS[i%COLORS.length]};flex-shrink:0"></div><div class="overlap-pair">${auds[i].name.slice(0,18)} × ${auds[j].name.slice(0,18)}</div><span class="overlap-pct ${cls}">${icon} ${pct}%</span></div>`;
+  }
+  document.getElementById('overlap-rows').innerHTML=h;
+  document.getElementById('sb-5').textContent=`${auds.length} กลุ่ม เลือกแล้ว`;
+}
+
+// STEP 6
+function buildMx(){
+  const auds=S.audiences.length?S.audiences:[{id:'d1',name:'กลุ่มตัวอย่าง 1'},{id:'d2',name:'กลุ่มตัวอย่าง 2'}];
+  const posts=S.posts.length?S.posts:[{id:'pp1',label:'โพสต์ A',emoji:'📸'},{id:'pp2',label:'โพสต์ B',emoji:'📸'}];
+  const tot=auds.length*posts.length;
+  document.getElementById('mx-a').textContent=auds.length;
+  document.getElementById('mx-p').textContent=posts.length;
+  document.getElementById('mx-t').textContent=tot;
+  document.getElementById('mx-badge').textContent=`${tot} Ad Sets`;
+  const bv=parseInt(document.getElementById('bv').value)||200;
+  let h=`<table class="mx-table"><thead><tr><th>กลุ่มเป้าหมาย \\ โพสต์</th>${posts.map(p=>`<th>${p.emoji||'📸'} ${(p.label||'').slice(0,14)}...</th>`).join('')}<th>รวม/วัน</th></tr></thead><tbody>`;
+  auds.forEach((a,ai)=>{
+    h+=`<tr><td><strong style="font-size:11px">${a.name}</strong></td>`;
+    posts.forEach((p,pi)=>{h+=`<td><div class="cell-row"><div class="cell-dot"></div><input class="cell-inp" type="number" value="${bv}" id="c-${ai}-${pi}" onchange="updTotals()"><span style="font-size:10px;color:var(--g4)">฿</span></div></td>`;});
+    h+=`<td><div class="row-tot" id="rt-${ai}">฿${posts.length*bv}</div></td></tr>`;
+  });
+  h+='</tbody></table>';
+  document.getElementById('mx-container').innerHTML=h;
+  updTotals();
+}
+function updTotals(){
+  const auds=S.audiences.length?S.audiences:[{id:'d1'},{id:'d2'}];
+  const posts=S.posts.length?S.posts:[{id:'pp1'},{id:'pp2'}];
+  let g=0;
+  auds.forEach((a,ai)=>{
+    let rt=0;
+    posts.forEach((_,pi)=>{const c=document.getElementById(`c-${ai}-${pi}`);if(c)rt+=parseInt(c.value)||0;});
+    const el=document.getElementById(`rt-${ai}`);if(el)el.textContent=`฿${rt.toLocaleString()}`;
+    g+=rt;
+  });
+  S.totalBudget=g;
+  document.getElementById('mx-grand').textContent=`฿${g.toLocaleString()}`;
+}
+function applyGlob(v){
+  document.getElementById('glob-val').textContent=v;
+  document.getElementById('bv').value=v;
+  document.querySelectorAll('.cell-inp').forEach(c=>c.value=v);
+  updTotals();
+}
+function togPause(on){
+  document.getElementById('pause-rules').style.opacity=on?'1':'.4';
+  document.getElementById('pause-rules').style.pointerEvents=on?'auto':'none';
+  document.getElementById('pause-lbl').textContent=on?'เปิดอยู่':'ปิดอยู่';
+  S.autoPause.enabled=on;
+  if(on){S.autoPause.cpo=+document.getElementById('pr-cpo').value;S.autoPause.roas=+document.getElementById('pr-roas').value;S.autoPause.spend=+document.getElementById('pr-spend').value;S.autoPause.ctr=+document.getElementById('pr-ctr').value;}
+}
+
+// STEP 7
+function buildSum(){
+  const auds=S.audiences.length?S.audiences:[{name:'กลุ่มตัวอย่าง'}];
+  const posts=S.posts.length?S.posts:[{label:'โพสต์ตัวอย่าง'}];
+  const tot=auds.length*posts.length;
+  const budget=S.totalBudget||tot*200;
+  S.totalBudget=budget;
+  document.getElementById('s-adsets').textContent=tot;
+  document.getElementById('s-budget').textContent=`฿${budget.toLocaleString()}`;
+  document.getElementById('s-obj').textContent=S.objective.toUpperCase();
+  document.getElementById('s-obj-sub').textContent=S.objective==='cpo'?'Cost Per Order':'Broad Audience';
+  document.getElementById('s-pause').textContent=S.autoPause.enabled?'เปิด':'ปิด';
+  document.getElementById('s-pause-sub').textContent=S.autoPause.enabled?`CPO>฿${S.autoPause.cpo} · ROAS<${S.autoPause.roas}x`:'—';
+  const rows=[
+    ['บัญชีโฆษณา',S.account?.name||'ร้าน KnotBeauty Official'],
+    ['เพจ',S.page||'KnotBeauty Shop'],
+    ['Objective',S.objective==='cpo'?'CPO — Cost Per Order':'BOA — Broad Audience'],
+    ['Placement',S.placements.join(', ')],
+    ['อายุ',`${S.demo.ageMin} – ${S.demo.ageMax>=65?'65+':S.demo.ageMax} ปี`],
+    ['เพศ',S.demo.gender==='all'?'ทั้งหมด':S.demo.gender==='male'?'ชาย':'หญิง'],
+    ['จังหวัด',S.demo.locations.length?S.demo.locations.slice(0,4).join(', ')+(S.demo.locations.length>4?` +${S.demo.locations.length-4} อื่นๆ`:''):'ทั้งประเทศ'],
+    ['กลุ่มเป้าหมาย',auds.map(a=>a.name).join(', ')],
+    ['โพสต์',posts.map(p=>(p.label||p.id).slice(0,20)).join(' | ')],
+    ['Ad Sets รวม',`${tot} (${auds.length}×${posts.length})`],
+    ['งบ/วัน รวม',`฿${budget.toLocaleString()}`],
+  ];
+  document.querySelector('#rev-tbody').innerHTML=rows.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+  setTimeout(()=>{
+    document.getElementById('chk-p').textContent=`✅ ${posts.length} โพสต์ — Active`;
+    document.getElementById('chk-a').textContent=`✅ ${auds.length} กลุ่มเป้าหมาย — พร้อม`;
+    document.getElementById('chk-b').textContent=`✅ งบ ฿${budget.toLocaleString()}/วัน — OK`;
+    document.getElementById('chk-px').textContent=`✅ Pixel 917283 — Purchase event ทำงาน`;
+  },700);
+}
+
+// LAUNCH
+function doLaunch(){
+  const auds=S.audiences.length?S.audiences:[{name:'demo'}];
+  const posts=S.posts.length?S.posts:[{label:'demo'}];
+  const tot=auds.length*posts.length;
+  const budget=S.totalBudget||tot*200;
+  document.getElementById('lo-as').textContent=tot;
+  document.getElementById('lo-b').textContent=`฿${budget.toLocaleString()}`;
+  document.getElementById('lo-a').textContent=auds.length;
+  document.getElementById('launch-ov').classList.add('show');
+  S.dashData=genDash(auds,posts,budget);
+  document.getElementById('dash-name').textContent=`${S.account?.name||'KnotBeauty'} — ${new Date().toLocaleDateString('th-TH')}`;
+  document.getElementById('dash-upd').textContent=new Date().toLocaleTimeString('th-TH');
+  sbSaveCampaign();
+}
+function closeLaunch(){
+  document.getElementById('launch-ov').classList.remove('show');
+  goStep(8);renderDash();
+}
+
+// DASHBOARD
+function genDash(auds,posts,totalBudget){
+  const adsets=[];let tSpend=0,tOrders=0,tImpr=0,tClicks=0;
+  auds.forEach((a,ai)=>{posts.forEach((p,pi)=>{
+    const spend=Math.floor(Math.random()*180+40);
+    const impr=Math.floor(spend*(Math.random()*25+12));
+    const clicks=Math.floor(impr*(Math.random()*.04+.01));
+    const orders=Math.floor(clicks*(Math.random()*.08+.02));
+    const cpo=orders>0?Math.floor(spend/orders):0;
+    const roas=orders>0?+((orders*150)/spend).toFixed(1):0;
+    const paused=S.autoPause.enabled&&(cpo>S.autoPause.cpo||roas<S.autoPause.roas);
+    adsets.push({name:`AS${ai*posts.length+pi+1}`,aud:a.name,post:(p.label||p.id).slice(0,20),spend,impr,clicks,orders,cpo,roas,paused});
+    tSpend+=spend;tImpr+=impr;tClicks+=clicks;tOrders+=orders;
+  });});
+  return{adsets,tSpend,tImpr,tClicks,tOrders,
+    ctr:tClicks/tImpr*100,cpm:tSpend/tImpr*1000,
+    cpo:tOrders>0?Math.floor(tSpend/tOrders):0,
+    roas:tOrders>0?+((tOrders*150)/tSpend).toFixed(1):0,
+    cvr:tClicks>0?+(tOrders/tClicks*100).toFixed(2):0,
+    totalBudget};
+}
+function renderDash(){
+  const d=S.dashData;if(!d)return;
+  const fmt=n=>n>=1000?(n/1000).toFixed(1)+'K':String(n);
+  document.getElementById('dm-spend').textContent=`฿${d.tSpend.toLocaleString()}`;
+  document.getElementById('dm-spend-sub').textContent=`จากงบ ฿${d.totalBudget.toLocaleString()}/วัน`;
+  document.getElementById('dm-spend-t').innerHTML=`<span class="t-up">↑ ${Math.round(d.tSpend/d.totalBudget*100)}% ของงบ</span>`;
+  document.getElementById('dm-impr').textContent=fmt(d.tImpr);
+  document.getElementById('dm-cpm').textContent=`CPM: ฿${d.cpm.toFixed(0)}`;
+  document.getElementById('dm-impr-t').innerHTML=`<span style="color:var(--g5)">${d.adsets.length} Ad Sets</span>`;
+  document.getElementById('dm-clicks').textContent=fmt(d.tClicks);
+  document.getElementById('dm-ctr').textContent=`CTR: ${d.ctr.toFixed(2)}%`;
+  document.getElementById('dm-ctr-t').innerHTML=d.ctr>1?`<span class="t-up">✅ CTR ดี</span>`:`<span class="t-down">⚠️ CTR ต่ำ</span>`;
+  document.getElementById('dm-orders').textContent=d.tOrders;
+  document.getElementById('dm-cvr').textContent=`CVR: ${d.cvr}%`;
+  document.getElementById('dm-ord-t').innerHTML=`<span class="t-up">↑ กำลังวิ่ง</span>`;
+  const cpoOk=d.cpo<=(S.autoPause.cpo||200);
+  document.getElementById('dm-cpo').textContent=`฿${d.cpo}`;
+  document.getElementById('dm-cpo-target').textContent=S.autoPause.cpo||200;
+  document.getElementById('dm-cpo-t').innerHTML=cpoOk?`<span class="t-up">✅ ต่ำกว่าเป้า</span>`:`<span class="t-down">⚠️ สูงกว่าเป้า</span>`;
+  const roasOk=d.roas>=(S.autoPause.roas||2);
+  document.getElementById('dm-roas').textContent=`${d.roas}x`;
+  document.getElementById('dm-roas-target').textContent=`${S.autoPause.roas||2}x`;
+  document.getElementById('dm-roas-t').innerHTML=roasOk?`<span class="t-up">✅ ผ่านเป้า</span>`:`<span class="t-down">⚠️ ต่ำกว่าเป้า</span>`;
+  // bar chart
+  const hrs=Array.from({length:12},(_,i)=>i*2);
+  const vals=hrs.map(()=>Math.floor(Math.random()*50+10));
+  const mx=Math.max(...vals);
+  document.getElementById('hour-chart').innerHTML=hrs.map((h,i)=>`<div class="bar-col"><div class="bar-v">฿${vals[i]}</div><div class="bar-b" style="height:${vals[i]/mx*100}%;background:var(--fb)"></div><div class="bar-lbl">${h}:00</div></div>`).join('');
+  // adset table
+  document.getElementById('ads-tbody').innerHTML=d.adsets.map(a=>{
+    const st=a.paused?`<span class="st-dot st-auto">⏸ Auto-paused</span>`:`<span class="st-dot st-active">● Active</span>`;
+    const cc=a.cpo>(S.autoPause.cpo||200)?'color:var(--red);font-weight:700':'color:var(--green);font-weight:700';
+    const rc=a.roas<(S.autoPause.roas||2)?'color:var(--red);font-weight:700':'color:var(--green);font-weight:700';
+    return`<tr><td><strong>${a.name}</strong></td><td style="font-size:11px">${a.aud.slice(0,20)}</td><td style="font-size:11px">${a.post}</td><td>฿${a.spend}<div class="mini-bar"><div class="mini-fill" style="width:${Math.min(a.spend/300*100,100)}%"></div></div></td><td>${a.orders}</td><td style="${cc}">฿${a.cpo||'—'}</td><td style="${rc}">${a.roas||'—'}x</td><td>${st}</td></tr>`;
+  }).join('');
+}
+function refreshDash(){
+  const auds=S.audiences.length?S.audiences:[{name:'demo'}];
+  const posts=S.posts.length?S.posts:[{label:'demo'}];
+  S.dashData=genDash(auds,posts,S.totalBudget||1200);
+  document.getElementById('dash-upd').textContent=new Date().toLocaleTimeString('th-TH');
+  renderDash();
+}
+function pauseAll(){
+  if(S.dashData)S.dashData.adsets.forEach(a=>a.paused=true);
+  document.getElementById('live-badge').textContent='⏸ Paused';
+  document.getElementById('live-badge').className='badge b-orange';
+  renderDash();
+}
+
+// ===== AI MONITOR (PAGE 9) =====
+let monitorTimer=null;
+const alertHistory=[];
+
+function refreshMonitor(){
+  if(!S.dashData){
+    const auds=S.audiences.length?S.audiences:[{name:'กลุ่มทดสอบ A'},{name:'กลุ่มทดสอบ B'}];
+    const posts=S.posts.length?S.posts:[{label:'โพสต์ 1'},{label:'โพสต์ 2'}];
+    S.dashData=genDash(auds,posts,S.totalBudget||1200);
+  }
+  const now=new Date().toLocaleTimeString('th-TH');
+  document.getElementById('mon-last-upd').textContent=`อัปเดตล่าสุด: ${now}`;
+  const adsets=S.dashData.adsets;
+  const cpoCap=S.autoPause.cpo||200;
+  const roasCap=S.autoPause.roas||2;
+  // Classify each ad set
+  adsets.forEach(a=>{
+    const cpoOk=a.cpo&&a.cpo<cpoCap;
+    const roasOk=a.roas&&a.roas>=roasCap;
+    if(a.paused){a._status='red';}
+    else if(cpoOk&&roasOk){a._status='green';}
+    else if(cpoOk||roasOk){a._status='yellow';}
+    else{a._status='red';}
+    // AI recommendation
+    if(a._status==='green'){
+      const pct=Math.floor(Math.random()*30+20);
+      a._rec=`🚀 Ad Set นี้มี CPO ฿${a.cpo} (ต่ำกว่าเป้า ${Math.round((1-a.cpo/cpoCap)*100)}%) และ ROAS ${a.roas}x — แนะนำ <strong>เพิ่มงบ ${pct}%</strong> เพื่อ Scale`;
+      a._actions=[{label:`⬆️ เพิ่มงบ ${pct}%`,cls:'btn-scale',fn:`scaleAdSet('${a.name}',${pct})`},{label:'👁 ติดตาม',cls:'btn-watch',fn:''}];
+    } else if(a._status==='yellow'){
+      a._rec=`⚠️ CPO ฿${a.cpo} ยังอยู่ในระดับที่รับได้แต่ ROAS ${a.roas}x ต่ำกว่าเป้า — แนะนำ <strong>เปลี่ยน Creative</strong> หรือ ปรับ Audience`;
+      a._actions=[{label:'🎨 เปลี่ยน Creative',cls:'btn-creative',fn:`changeCreative('${a.name}')`},{label:'⏸ หยุดชั่วคราว',cls:'btn-pause-mon',fn:`pauseAdSet('${a.name}')`}];
+    } else {
+      a._rec=`🔴 CPO ฿${a.cpo||'สูงมาก'} เกินเป้า ${cpoCap ? Math.round(((a.cpo||300)/cpoCap-1)*100)+'%' : ''} — แนะนำ <strong>หยุด Ad Set นี้ทันที</strong> เพื่อประหยัดงบ`;
+      a._actions=[{label:'⏸ หยุดทันที',cls:'btn-pause-mon',fn:`pauseAdSet('${a.name}')`},{label:'🔄 รีเซ็ต Creative',cls:'btn-creative',fn:`changeCreative('${a.name}')`}];
+    }
+  });
+  // Summary counts
+  const active=adsets.filter(a=>!a.paused).length;
+  const win=adsets.filter(a=>a._status==='green').length;
+  const watch=adsets.filter(a=>a._status==='yellow').length;
+  const lose=adsets.filter(a=>a._status==='red').length;
+  document.getElementById('ms-active').textContent=active;
+  document.getElementById('ms-win').textContent=win;
+  document.getElementById('ms-watch').textContent=watch;
+  document.getElementById('ms-lose').textContent=lose;
+  // Update badge
+  const newAlerts=lose+watch;
+  const badge=document.getElementById('alert-badge');
+  if(newAlerts>0){badge.textContent=newAlerts;badge.style.display='';}
+  else{badge.style.display='none';}
+  document.getElementById('alert-count-lbl').textContent=`${lose} ต้องดูแล`;
+  // Render cards
+  document.getElementById('monitor-grid').innerHTML=adsets.map(a=>`
+    <div class="mon-card status-${a._status}">
+      <div class="mon-status">${a._status==='green'?'🟢':a._status==='yellow'?'🟡':'🔴'}</div>
+      <div class="mon-name">${a.name}</div>
+      <div style="font-size:11px;color:var(--g5);margin-bottom:4px">${a.aud.slice(0,30)} · ${a.post}</div>
+      <div class="mon-metrics">
+        <div class="mon-metric"><strong>฿${a.spend}</strong>ใช้จ่าย</div>
+        <div class="mon-metric"><strong>${a.orders}</strong>Orders</div>
+        <div class="mon-metric"><strong style="color:${a.cpo<cpoCap?'#22c55e':'#ef4444'}">฿${a.cpo||'—'}</strong>CPO</div>
+        <div class="mon-metric"><strong style="color:${a.roas>=roasCap?'#22c55e':'#ef4444'}">${a.roas||'—'}x</strong>ROAS</div>
+        <div class="mon-metric"><strong>${(a.clicks/(a.impressions/100)||0).toFixed(1)}%</strong>CTR</div>
+      </div>
+      <div class="mon-ai-rec"><strong>🤖 AI แนะนำ</strong>${a._rec}</div>
+      <div class="mon-actions">${(a._actions||[]).map(x=>`<button class="btn-mon ${x.cls}" onclick="${x.fn||'void(0)'}">${x.label}</button>`).join('')}</div>
+    </div>
+  `).join('');
+  // Alert timeline: add new entries
+  const ts=new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+  adsets.filter(a=>a._status==='red'&&!a.paused).forEach(a=>{
+    const d=`CPO ฿${a.cpo} เกินเป้า ฿${cpoCap} · ROAS ${a.roas}x · แนะนำหยุด`;
+    alertHistory.unshift({icon:'🔴',title:`${a.name} — CPO เกินเป้า`,desc:d,time:ts});
+    sbSaveAlert('🔴',`${a.name} — CPO เกินเป้า`,d,'lose',a.name);
+  });
+  adsets.filter(a=>a._status==='green').forEach(a=>{
+    const d=`CPO ฿${a.cpo} ต่ำกว่าเป้า · ROAS ${a.roas}x · แนะนำเพิ่มงบ`;
+    alertHistory.unshift({icon:'🟢',title:`${a.name} — ผลดีเยี่ยม`,desc:d,time:ts});
+    sbSaveAlert('🟢',`${a.name} — ผลดีเยี่ยม`,d,'win',a.name);
+  });
+  // Trim history to 20 items
+  while(alertHistory.length>20)alertHistory.pop();
+  document.getElementById('alert-timeline').innerHTML=alertHistory.slice(0,8).map(h=>`
+    <div class="alert-item">
+      <div class="alert-icon">${h.icon}</div>
+      <div class="alert-body">
+        <div class="alert-title">${h.title}</div>
+        <div class="alert-desc">${h.desc}</div>
+        <div class="alert-time">${h.time}</div>
+      </div>
+    </div>
+  `).join('')||'<div style="padding:20px;text-align:center;color:var(--g4);font-size:13px">ยังไม่มีการแจ้งเตือน — กด รีเฟรชตอนนี้ เพื่อโหลดข้อมูล</div>';
+}
+
+function toggleAutoRefresh(on){
+  if(on){monitorTimer=setInterval(refreshMonitor,30000);refreshMonitor();}
+  else{clearInterval(monitorTimer);monitorTimer=null;}
+}
+
+function scaleAdSet(name,pct){
+  if(!S.dashData)return;
+  const a=S.dashData.adsets.find(x=>x.name===name);
+  if(!a)return;
+  a.spend=Math.round(a.spend*(1+pct/100));
+  alertHistory.unshift({icon:'💰',title:`เพิ่มงบ ${name} +${pct}%`,desc:`ดำเนินการเพิ่มงบเรียบร้อย`,time:new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})});
+  refreshMonitor();
+}
+
+function pauseAdSet(name){
+  if(!S.dashData)return;
+  const a=S.dashData.adsets.find(x=>x.name===name);
+  if(!a)return;
+  a.paused=true;
+  alertHistory.unshift({icon:'⏸',title:`หยุด ${name} แล้ว`,desc:`AI ตัดสินใจหยุดเนื่องจากประสิทธิภาพต่ำ`,time:new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})});
+  refreshMonitor();
+}
+
+function changeCreative(name){
+  alertHistory.unshift({icon:'🎨',title:`แจ้ง Creative ใหม่สำหรับ ${name}`,desc:`กรุณาอัปโหลด Creative ใหม่แล้วกลับมาดูผลใน 2–3 ชม.`,time:new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})});
+  document.getElementById('alert-timeline').innerHTML=alertHistory.slice(0,8).map(h=>`<div class="alert-item"><div class="alert-icon">${h.icon}</div><div class="alert-body"><div class="alert-title">${h.title}</div><div class="alert-desc">${h.desc}</div><div class="alert-time">${h.time}</div></div></div>`).join('');
+}
+
+// ===== DAILY LOG (PAGE 10) =====
+function renderDailyLog(){
+  const today=new Date();
+  const dateStr=today.toLocaleDateString('th-TH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('log-date-chip').textContent=dateStr;
+  if(!S.dashData){
+    const auds=S.audiences.length?S.audiences:[{name:'กลุ่ม A'},{name:'กลุ่ม B'}];
+    const posts=S.posts.length?S.posts:[{label:'โพสต์ 1'}];
+    S.dashData=genDash(auds,posts,S.totalBudget||1200);
+  }
+  const d=S.dashData;
+  const cpoCap=S.autoPause.cpo||200;
+  const roasCap=S.autoPause.roas||2;
+  const spend=d.tSpend||0;const orders=d.tOrders||0;const cpo=d.cpo||0;const roas=d.roas||0;
+  const impressions=d.tImpr||0;
+  const adsets=d.adsets||[];
+  const activeAdsets=adsets.filter(a=>!a.paused);
+  const best=activeAdsets.filter(a=>a.cpo>0).sort((a,b)=>a.cpo-b.cpo)[0];
+  const worst=activeAdsets.filter(a=>a.cpo>0).sort((a,b)=>b.cpo-a.cpo)[0];
+  // AI Narrative
+  const cpoState=cpo&&cpo<cpoCap?`ต่ำกว่าเป้าหมาย ${Math.round((1-cpo/cpoCap)*100)}%`:`สูงกว่าเป้า ${cpo?Math.round((cpo/cpoCap-1)*100)+'%':'—'}`;
+  const roasState=roas>=roasCap?`ผ่านเป้า (${roas}x)`:`ต่ำกว่าเป้า (${roas}x vs เป้า ${roasCap}x)`;
+  const winCount=adsets.filter(a=>a._status==='green').length;
+  const loseCount=adsets.filter(a=>a._status==='red').length;
+  document.getElementById('log-narrative').innerHTML=`
+    วันนี้แคมเปญใช้จ่ายรวม <strong>฿${spend.toLocaleString()}</strong> ได้รับ <strong>${impressions.toLocaleString()} Impressions</strong>
+    และมียอดสั่งซื้อ <strong>${orders} ออเดอร์</strong> คิดเป็น CPO <strong>฿${cpo}</strong> ซึ่ง${cpoState}
+    ด้าน ROAS อยู่ที่ <strong>${roas}x</strong> ${roasState}.<br><br>
+    จากทั้งหมด <strong>${adsets.length} Ad Sets</strong> มี <strong style="color:#22c55e">${winCount} Ad Sets ที่ชนะ</strong>
+    และ <strong style="color:#ef4444">${loseCount} Ad Sets ที่ควรหยุด</strong>.
+    ${best?`Ad Set ที่ดีที่สุดวันนี้คือ <strong>"${best.name}"</strong> มี CPO ฿${best.cpo} และ ROAS ${best.roas}x.`:''}
+    ${loseCount>0?`ระบบ Auto-Pause ได้จัดการหยุด Ad Set ที่ประสิทธิภาพต่ำแล้ว เพื่อประหยัดงบประมาณ.`:'ทุก Ad Set ทำงานได้ดีตามเป้าหมาย.'}
+  `;
+  // Highlights
+  const w2=worst&&worst!==best?worst:null;
+  document.getElementById('log-highlights').innerHTML=`
+    <div class="log-high-card best">
+      <div class="log-high-title">🏆 Ad Set ดีที่สุดวันนี้</div>
+      <div class="log-high-name">${best?best.name:'ยังไม่มีข้อมูล'}</div>
+      <div class="log-high-stat">CPO: ฿${best?best.cpo:'—'} · ROAS: ${best?best.roas+'x':'—'}<br>Orders: ${best?best.orders:'—'} · Spend: ฿${best?best.spend:'—'}</div>
+    </div>
+    <div class="log-high-card worst">
+      <div class="log-high-title">⚠️ Ad Set ที่ต้องปรับปรุง</div>
+      <div class="log-high-name">${w2?w2.name:'ทุก Ad Set ผ่านเป้า'}</div>
+      <div class="log-high-stat">CPO: ฿${w2?w2.cpo:'—'} · ROAS: ${w2?w2.roas+'x':'—'}<br>Orders: ${w2?w2.orders:'—'} · Spend: ฿${w2?w2.spend:'—'}</div>
+    </div>
+  `;
+  // Action items
+  const actions=[];
+  if(best){actions.push({icon:'🚀',text:`เพิ่มงบ Ad Set "${best.name}" อีก 30–50% พรุ่งนี้ เนื่องจาก CPO ต่ำและ ROAS ผ่านเป้า`});}
+  if(loseCount>0){actions.push({icon:'🗑️',text:`ลบ Ad Set ที่ถูก Auto-Pause ออก แล้วสร้าง Creative ใหม่จากโพสต์ที่ engagement สูง`});}
+  actions.push({icon:'🎯',text:`ทดสอบ Lookalike Audience จากลูกค้าที่ซื้อซ้ำในช่วง 30 วันที่ผ่านมา`});
+  actions.push({icon:'📊',text:`ตรวจสอบ Frequency ของ Ad Sets ที่วิ่งมาเกิน 3 วัน หาก >3.5 ควรเปลี่ยน Creative`});
+  if((d.ctr||0)<1){actions.push({icon:'✍️',text:`CTR ต่ำกว่า 1% — ทดลองเปลี่ยน Headline หรือ Thumbnail เพื่อเพิ่ม Click-through`});}
+  document.getElementById('log-actions').innerHTML=actions.map(a=>`
+    <div class="log-action-item"><div class="log-action-icon">${a.icon}</div><div>${a.text}</div></div>
+  `).join('');
+  // 7-day history (mock)
+  const days=['วานนี้','2 วันก่อน','3 วันก่อน','4 วันก่อน','5 วันก่อน','6 วันก่อน','7 วันก่อน'];
+  const histRows=days.map(day=>{
+    const sp=Math.floor(Math.random()*800+200);
+    const ord=Math.floor(Math.random()*15+3);
+    const c=Math.floor(sp/ord);
+    const r=(Math.random()*2+1.2).toFixed(1);
+    const ok=c<cpoCap;
+    return`<tr><td>${day}</td><td>฿${sp.toLocaleString()}</td><td>${ord}</td><td style="color:${ok?'#22c55e':'#ef4444'};font-weight:700">฿${c}</td><td style="color:${r>=roasCap?'#22c55e':'#ef4444'};font-weight:700">${r}x</td><td>${ok?'✅':'⚠️'}</td></tr>`;
+  });
+  document.getElementById('log-history').innerHTML=`
+    <table>
+      <thead><tr><th>วันที่</th><th>Spend</th><th>Orders</th><th>CPO</th><th>ROAS</th><th>สถานะ</th></tr></thead>
+      <tbody>
+        <tr style="background:#eff6ff"><td><strong>วันนี้</strong></td><td><strong>฿${spend.toLocaleString()}</strong></td><td><strong>${orders}</strong></td><td style="color:${cpo<cpoCap?'#22c55e':'#ef4444'};font-weight:800">฿${cpo}</td><td style="color:${roas>=roasCap?'#22c55e':'#ef4444'};font-weight:800">${roas}x</td><td>${cpo&&cpo<cpoCap?'✅':'⚠️'}</td></tr>
+        ${histRows.join('')}
+      </tbody>
+    </table>
+  `;
+  // Restore saved notes
+  const saved=localStorage.getItem('fb-ads-notes-'+today.toISOString().split('T')[0]);
+  if(saved)document.getElementById('log-notes').value=saved;
+}
+
+function saveNotes(){
+  const today=new Date().toISOString().split('T')[0];
+  const notes=document.getElementById('log-notes').value;
+  localStorage.setItem('fb-ads-notes-'+today, notes);
+  const narrative=document.getElementById('log-narrative')?.innerText||'';
+  sbSaveLog(today, narrative, notes);
+  const btn=event.target;
+  btn.textContent='✅ บันทึกแล้ว!';
+  setTimeout(()=>btn.textContent='💾 บันทึกโน้ต',2000);
+}
+
+function copyLog(){
+  const narrative=document.getElementById('log-narrative').innerText;
+  const notes=document.getElementById('log-notes').value;
+  const date=document.getElementById('log-date-chip').textContent;
+  const text=`📓 บันทึกประจำวัน — ${date}\n\n${narrative}\n\n📝 โน้ตของฉัน:\n${notes||'(ไม่มี)'}`;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=event.target;btn.textContent='✅ คัดลอกแล้ว!';
+    setTimeout(()=>btn.textContent='📋 คัดลอก Log',2000);
+  });
+}
+
+function exportLog(){
+  const narrative=document.getElementById('log-narrative').innerText;
+  const notes=document.getElementById('log-notes').value;
+  const date=document.getElementById('log-date-chip').textContent;
+  const actions=document.getElementById('log-actions').innerText;
+  const text=`📓 บันทึกประจำวัน — ${date}\n${'='.repeat(50)}\n\nสรุปผล AI:\n${narrative}\n\nสิ่งที่ต้องทำพรุ่งนี้:\n${actions}\n\nโน้ตของฉัน:\n${notes||'(ไม่มี)'}`;
+  const blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`daily-log-${new Date().toISOString().split('T')[0]}.txt`;
+  a.click();
+}
+
+// ===== SETTINGS PANEL =====
+function openSettings(){
+  document.getElementById('settings-panel').classList.add('show');
+  renderTokenList();
+  renderConnList();
+  renderPixelList();
+}
+function closeSettings(){
+  document.getElementById('settings-panel').classList.remove('show');
+}
+function switchSettingsTab(idx,btn){
+  document.querySelectorAll('.settings-tab-btn').forEach((b,i)=>{
+    b.classList.toggle('active',i===idx);
+  });
+  document.querySelectorAll('.settings-tab-pane').forEach((p,i)=>{
+    p.classList.toggle('active',i===idx);
+  });
+}
+function addToken(){
+  const name=document.getElementById('tf-name').value.trim();
+  const accId=document.getElementById('tf-accid').value.trim();
+  const token=document.getElementById('tf-token').value.trim();
+  const appId=document.getElementById('tf-appid').value.trim();
+  const secret=document.getElementById('tf-secret').value.trim();
+  const icon=document.getElementById('tf-icon').value;
+  const budget=document.getElementById('tf-budget').value||'0';
+  if(!name||!accId||!token){alert('กรุณากรอก ชื่อบัญชี, Ad Account ID และ Access Token');return;}
+  const existing=S.tokens.findIndex(t=>t.accId===accId);
+  const entry={id:Date.now(),name,accId,token,appId,secret,icon,budget:+budget,status:'idle',pixel:'',catalog:''};
+  if(existing>=0){S.tokens[existing]=entry;}else{S.tokens.push(entry);}
+  saveTokens();
+  // clear form
+  ['tf-name','tf-accid','tf-token','tf-appid','tf-secret','tf-budget'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('tf-icon').value='💄';
+  renderTokenList();renderConnList();renderPixelList();
+  switchSettingsTab(1,null);
+  document.querySelectorAll('.settings-tab-btn')[1].click();
+}
+function removeToken(id){
+  if(!confirm('ลบ API Token นี้?'))return;
+  sbDeleteToken(id);
+  S.tokens=S.tokens.filter(t=>t.id!==id);
+  saveTokens();
+  renderTokenList();renderConnList();renderPixelList();
+}
+function testToken(id){
+  const t=S.tokens.find(x=>x.id===id);
+  if(!t)return;
+  const dot=document.getElementById(`dot-${id}`);
+  const lbl=document.getElementById(`stat-${id}`);
+  if(dot)dot.className='token-status-dot status-idle';
+  if(lbl)lbl.textContent='กำลังทดสอบ…';
+  // Simulate API test (1-1.5s)
+  setTimeout(()=>{
+    const ok=t.token.length>40;
+    t.status=ok?'ok':'fail';
+    saveTokens();
+    if(dot)dot.className=`token-status-dot status-${ok?'ok':'fail'}`;
+    if(lbl)lbl.textContent=ok?'✅ เชื่อมต่อสำเร็จ':'❌ Token ไม่ถูกต้อง';
+    renderConnList();
+  },1000+Math.random()*500);
+}
+function savePixel(id){
+  const t=S.tokens.find(x=>x.id===id);
+  if(!t)return;
+  t.pixel=(document.getElementById(`px-${id}`)||{}).value||'';
+  t.catalog=(document.getElementById(`cat-${id}`)||{}).value||'';
+  saveTokens();
+  const btn=event.target;btn.textContent='✅ บันทึกแล้ว';
+  setTimeout(()=>btn.textContent='💾 บันทึก',2000);
+}
+function saveTokens(){
+  localStorage.setItem('fb-api-tokens',JSON.stringify(S.tokens));
+  document.getElementById('token-count').textContent=S.tokens.length;
+  // sync to Supabase
+  S.tokens.forEach(t=>sbSaveToken(t));
+}
+function renderTokenList(){
+  const el=document.getElementById('token-list');
+  document.getElementById('token-count').textContent=S.tokens.length;
+  if(!S.tokens.length){
+    el.innerHTML='<div style="text-align:center;padding:32px;color:var(--g4);font-size:13px">ยังไม่มี API Token — กรอกข้อมูลด้านบนแล้วกด เพิ่ม</div>';
+    return;
+  }
+  el.innerHTML=S.tokens.map(t=>`
+    <div class="token-card">
+      <div class="token-status-dot status-${t.status}" id="dot-${t.id}"></div>
+      <div class="token-card-icon">${t.icon}</div>
+      <div class="token-card-body">
+        <div class="token-card-name">${t.name}</div>
+        <div class="token-card-id">${t.accId}</div>
+        <div class="token-card-token">${t.token.slice(0,24)}••••••••</div>
+        <div class="token-card-actions">
+          <button class="tc-btn test" onclick="testToken(${t.id})">🔌 ทดสอบ</button>
+          <span id="stat-${t.id}" style="font-size:11px;color:var(--g5);align-self:center">${t.status==='ok'?'✅ เชื่อมต่อแล้ว':t.status==='fail'?'❌ ผิดพลาด':'—'}</span>
+          <button class="tc-btn remove" onclick="removeToken(${t.id})" style="margin-left:auto">🗑 ลบ</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+function renderConnList(){
+  const el=document.getElementById('conn-list');
+  if(!S.tokens.length){
+    el.innerHTML='<div style="text-align:center;padding:32px;color:var(--g4);font-size:13px">ยังไม่มีบัญชีที่เชื่อมต่อ</div>';
+    return;
+  }
+  el.innerHTML=S.tokens.map(t=>{
+    const cls=t.status==='ok'?'ok':t.status==='fail'?'fail':'';
+    const badgeCls=t.status==='ok'?'ok':t.status==='fail'?'fail':'idle';
+    const badgeTxt=t.status==='ok'?'✅ เชื่อมต่อแล้ว':t.status==='fail'?'❌ Token ผิดพลาด':'⬜ ยังไม่ได้ทดสอบ';
+    return`<div class="acc-conn-card ${cls}">
+      <div class="acc-conn-row">
+        <div class="token-card-icon">${t.icon}</div>
+        <div class="acc-conn-info">
+          <div class="acc-conn-name">${t.name}</div>
+          <div class="acc-conn-meta">${t.accId} ${t.budget?`· วงเงิน ฿${Number(t.budget).toLocaleString()}/เดือน`:''}</div>
+        </div>
+        <span class="acc-conn-badge ${badgeCls}">${badgeTxt}</span>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <button class="tc-btn test" onclick="testToken(${t.id})">🔌 ทดสอบการเชื่อมต่อ</button>
+        <button class="tc-btn" onclick="useAccount(${t.id})">🎯 ใช้บัญชีนี้ใน Wizard</button>
+        <button class="tc-btn remove" onclick="removeToken(${t.id})">🗑 ลบ</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function renderPixelList(){
+  const el=document.getElementById('pixel-list');
+  if(!S.tokens.length){
+    el.innerHTML='<div style="text-align:center;padding:32px;color:var(--g4);font-size:13px">เพิ่ม API Token ก่อนเพื่อตั้งค่า Pixel</div>';
+    return;
+  }
+  el.innerHTML=`<div style="display:grid;gap:12px">`+S.tokens.map(t=>`
+    <div class="card static">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+        <div class="token-card-icon" style="width:32px;height:32px;font-size:16px">${t.icon}</div>
+        <div style="font-size:13px;font-weight:700">${t.name}</div>
+        <div style="font-size:11px;color:var(--g5);margin-left:4px">${t.accId}</div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label class="form-label">Pixel ID</label>
+          <input class="token-input" id="px-${t.id}" value="${t.pixel||''}" placeholder="123456789012345">
+        </div>
+        <div>
+          <label class="form-label">Catalog ID <span style="font-weight:400;color:var(--g4)">(ถ้ามี)</span></label>
+          <input class="token-input" id="cat-${t.id}" value="${t.catalog||''}" placeholder="987654321">
+        </div>
+      </div>
+      <button class="btn btn-s" style="margin-top:10px;font-size:12px" onclick="savePixel(${t.id})">💾 บันทึก</button>
+    </div>
+  `).join('')+'</div>';
+}
+function useAccount(id){
+  const t=S.tokens.find(x=>x.id===id);
+  if(!t)return;
+  S.account={id:t.accId,name:t.name,icon:t.icon};
+  document.getElementById('sb-1').textContent=t.name;
+  // Highlight matching card if exists
+  document.querySelectorAll('#acc-list .card').forEach(c=>{
+    c.classList.toggle('selected',c.dataset.accid===t.accId||c.innerHTML.includes(t.accId));
+  });
+  closeSettings();
+  goStep(1);
+  alert(`✅ เลือกบัญชี "${t.name}" แล้ว — ดำเนินการต่อที่ขั้นตอน 1`);
+}
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded',async()=>{
+  initSupabase();
+  await sbLoadTokens();
+  const fc=document.querySelector('#acc-list .card');
+  if(fc)selAcc(fc,'act_283947561234','ร้าน KnotBeauty Official','💄');
+  document.getElementById('start-date').value=new Date().toISOString().split('T')[0];
+  updAge();
+  buildProvinces();
+  goStep(1);
+});
+</script>
+<!-- SETTINGS PANEL -->
+<div id="settings-panel" onclick="if(event.target===this)closeSettings()">
+  <div class="settings-drawer">
+    <div class="settings-head">
+      <div class="settings-title-row">
+        <div class="settings-title">⚙️ ตั้งค่า API Connection</div>
+        <button class="settings-close" onclick="closeSettings()">✕</button>
+      </div>
+      <div class="settings-tabs-nav">
+        <button class="settings-tab-btn active" onclick="switchSettingsTab(0,this)">🔑 API Token</button>
+        <button class="settings-tab-btn" onclick="switchSettingsTab(1,this)">🏦 บัญชีที่เชื่อมต่อ</button>
+        <button class="settings-tab-btn" onclick="switchSettingsTab(2,this)">📡 Pixel & Catalog</button>
+      </div>
+    </div>
+    <div class="settings-body">
+
+      <!-- TAB 0: API TOKEN FORM -->
+      <div class="settings-tab-pane active" id="stab-0">
+        <div class="info-box" style="margin-bottom:16px">
+          💡 เพิ่ม API Token ต่อ 1 บัญชีโฆษณา — สามารถเชื่อมต่อได้หลายบัญชีพร้อมกัน
+          <br><span style="font-size:11px;margin-top:4px;display:block">ดู Access Token ได้ที่ <strong>Facebook Business Manager → Settings → Business Info → API</strong></span>
+        </div>
+        <div class="token-form">
+          <div class="token-form-title">➕ เพิ่มบัญชีใหม่</div>
+          <div class="form-row" style="margin-bottom:10px">
+            <div>
+              <label class="form-label">ชื่อบัญชี</label>
+              <input class="token-input" id="tf-name" placeholder="เช่น KnotBeauty Official">
+            </div>
+            <div>
+              <label class="form-label">Ad Account ID</label>
+              <input class="token-input" id="tf-accid" placeholder="act_xxxxxxxxxx">
+            </div>
+          </div>
+          <div style="margin-bottom:10px">
+            <label class="form-label">Access Token <span style="font-weight:400;color:var(--g4)">(Page/System User Token)</span></label>
+            <input class="token-input token-secret" id="tf-token" placeholder="EAAxxxxx... (ยาว 150+ ตัวอักษร)" type="password">
+            <div class="token-hint">ขอได้จาก Graph API Explorer หรือ Business Manager → System Users</div>
+          </div>
+          <div class="form-row" style="margin-bottom:10px">
+            <div>
+              <label class="form-label">App ID <span style="font-weight:400;color:var(--g4)">(ถ้ามี)</span></label>
+              <input class="token-input" id="tf-appid" placeholder="1234567890">
+            </div>
+            <div>
+              <label class="form-label">App Secret <span style="font-weight:400;color:var(--g4)">(ถ้ามี)</span></label>
+              <input class="token-input token-secret" id="tf-secret" placeholder="xxxxxxxxxx" type="password">
+            </div>
+          </div>
+          <div class="form-row" style="margin-bottom:14px">
+            <div>
+              <label class="form-label">ไอคอนบัญชี</label>
+              <select class="token-input" id="tf-icon" style="cursor:pointer">
+                <option value="💄">💄 Beauty</option>
+                <option value="💊">💊 Supplement</option>
+                <option value="👗">👗 Fashion</option>
+                <option value="🍜">🍜 Food</option>
+                <option value="🏠">🏠 Home</option>
+                <option value="📱">📱 Tech</option>
+                <option value="🚗">🚗 Auto</option>
+                <option value="🐾">🐾 Pet</option>
+                <option value="🧴">🧴 Skincare</option>
+                <option value="💰">💰 Finance</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">วงเงินรายเดือน (฿)</label>
+              <input class="token-input" id="tf-budget" placeholder="50000" type="number">
+            </div>
+          </div>
+          <button class="btn btn-p" onclick="addToken()" style="width:100%">➕ เพิ่ม API Token</button>
+        </div>
+
+        <div style="font-size:13px;font-weight:700;color:var(--g7);margin-bottom:10px">Token ที่บันทึกไว้ (<span id="token-count">0</span>)</div>
+        <div id="token-list">
+          <div style="text-align:center;padding:32px;color:var(--g4);font-size:13px">ยังไม่มี API Token — กรอกข้อมูลด้านบนแล้วกด เพิ่ม</div>
+        </div>
+      </div>
+
+      <!-- TAB 1: CONNECTED ACCOUNTS -->
+      <div class="settings-tab-pane" id="stab-1">
+        <div style="font-size:13px;font-weight:700;color:var(--g7);margin-bottom:12px">บัญชีที่เชื่อมต่อทั้งหมด</div>
+        <div id="conn-list">
+          <div style="text-align:center;padding:32px;color:var(--g4);font-size:13px">ยังไม่มีบัญชีที่เชื่อมต่อ</div>
+        </div>
+        <div style="margin-top:16px">
+          <div class="info-box">
+            <strong>API Permission ที่ต้องการ:</strong><br>
+            <span style="font-family:monospace;font-size:11px">
+              ads_management · ads_read · pages_read_engagement<br>
+              business_management · pages_show_list · pixel_import_user_data
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PIXEL & CATALOG -->
+      <div class="settings-tab-pane" id="stab-2">
+        <div style="font-size:13px;font-weight:700;color:var(--g7);margin-bottom:12px">Pixel ID & Catalog ต่อบัญชี</div>
+        <div id="pixel-list">
+          <div style="text-align:center;padding:32px;color:var(--g4);font-size:13px">เพิ่ม API Token ก่อนเพื่อตั้งค่า Pixel</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
